@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 日本語 Revision — N3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── AUTH SCREEN ── */
+#auth-screen {
+  display:none; position:fixed; inset:0; background:var(--bg);
+  z-index:9999; display:flex; align-items:center; justify-content:center;
+}
+#auth-box {
+  background:var(--card-bg); border:1px solid var(--border); border-radius:20px;
+  padding:40px 32px; max-width:360px; width:90%; text-align:center;
+  box-shadow:0 8px 40px rgba(0,0,0,.12);
+}
+#auth-box h1 { font-size:2rem; margin:0 0 6px; }
+#auth-box p { color:var(--grey); font-size:.9rem; margin:0 0 28px; }
+#auth-email {
+  width:100%; box-sizing:border-box; padding:12px 16px; border-radius:12px;
+  border:1.5px solid var(--border); background:var(--bg); color:var(--ink);
+  font-family:inherit; font-size:1rem; margin-bottom:12px;
+}
+#auth-email:focus { outline:none; border-color:var(--purple); }
+#auth-btn {
+  width:100%; padding:13px; border-radius:12px; border:none;
+  background:var(--purple); color:#fff; font-family:inherit;
+  font-size:1rem; font-weight:600; cursor:pointer;
+}
+#auth-btn:disabled { opacity:.5; cursor:default; }
+#auth-msg { margin-top:16px; font-size:.85rem; color:var(--grey); min-height:20px; }
+#auth-msg.error { color:var(--red); }
+#auth-msg.success { color:var(--green); }
+
+/* ── SYNC BANNER ── */
+#sync-banner {
+  position:fixed; bottom:0; left:0; right:0; z-index:800;
+  background:var(--surface); border-top:1px solid var(--border);
+  padding:10px 18px; display:flex; align-items:center; gap:10px;
+  font-size:.74rem; color:var(--grey);
+}
+#sync-banner input {
+  background:var(--paper); border:1px solid var(--border); border-radius:7px;
+  padding:5px 10px; font-size:.74rem; color:var(--text); outline:none; width:160px;
+}
+#sync-banner input:focus { border-color:var(--red); }
+#sync-banner .sb-err { color:var(--red); font-size:.7rem; }
+.sync-dot { width:7px; height:7px; border-radius:50%; background:var(--border); display:inline-block; margin-right:3px; transition:background .3s; }
+.sync-dot.syncing { background:var(--gold); animation:pulse .8s infinite; }
+.sync-dot.synced  { background:var(--green); }
+.sync-dot.error   { background:var(--red); }
+/* ── AUTH (unused shell kept for sizing) ── */
+.auth-box {
+  background:white; border:1.5px solid var(--border); border-radius:14px;
+  padding:36px 32px; width:100%; max-width:360px; box-shadow:var(--shadow-lg);
+  text-align:center;
+}
+.auth-box .auth-logo { font-family:'Shippori Mincho',serif; font-size:1.6rem; margin-bottom:4px; }
+.auth-box .auth-logo span { color:var(--gold); }
+.auth-box .auth-sub { font-size:.72rem; color:var(--grey); margin-bottom:24px; letter-spacing:.08em; text-transform:uppercase; }
+.auth-inp {
+  width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:7px;
+  font-family:'DM Mono',monospace; font-size:.88rem; outline:none;
+  margin-bottom:11px; transition:border-color .15s; background:var(--paper);
+}
+.auth-inp:focus { border-color:var(--red); }
+.auth-err { font-size:.75rem; color:var(--red); margin-bottom:10px; min-height:18px; }
+.auth-switch { font-size:.72rem; color:var(--grey); margin-top:14px; }
+.auth-switch a { color:var(--red); cursor:pointer; text-decoration:underline; }
+#auth-user-bar { font-size:.68rem; color:#a09080; letter-spacing:.08em; display:flex; align-items:center; gap:10px; }
+#auth-user-bar a { color:#e8c84a; cursor:pointer; text-decoration:underline; font-size:.65rem; }
+.sync-dot { width:7px; height:7px; border-radius:50%; background:var(--border); display:inline-block; margin-right:3px; transition:background .3s; }
+.sync-dot.syncing { background:var(--gold); animation:pulse .8s infinite; }
+.sync-dot.synced  { background:var(--green); }
+.sync-dot.error   { background:var(--red); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+:root {
+  --ink: #1a1028;
+  --paper: #fdf6ff;
+  --paper2: #f5eeff;
+  --paper3: #ecdcf5;
+  --red: #c0306a;
+  --red-soft: #fce4ef;
+  --sakura: #f5a7c7;
+  --sakura-dark: #d4448a;
+  --gold: #8a5a00;
+  --gold-light: #fff3cc;
+  --green: #1e6040;
+  --green-light: #d4f0e0;
+  --blue: #1a3f7a;
+  --blue-light: #d3e8ff;
+  --purple: #6030a0;
+  --purple-light: #ecdcf5;
+  --grey: #6a5880;
+  --border: #d8c8e8;
+  --shadow: 0 2px 12px rgba(96,48,160,0.10);
+  --shadow-lg: 0 8px 32px rgba(96,48,160,0.16);
+  --radius: 12px;
+  --xp-color: #f5a700;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Mono', monospace; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+/* ── KAWAII SAKURA PETALS ── */
+.sakura-petal {
+  position:fixed; pointer-events:none; font-size:1rem; opacity:0;
+  animation: petalFall linear forwards;
+  z-index:9000;
+}
+@keyframes petalFall {
+  0%   { opacity:0.8; transform:translateY(-20px) rotate(0deg); }
+  100% { opacity:0;   transform:translateY(110vh) rotate(720deg); }
+}
+
+/* ── XP BAR ── */
+.xp-bar-wrap {
+  position:fixed; top:0; left:0; right:0; height:3px; z-index:9999;
+  background:rgba(255,255,255,0.1);
+}
+.xp-bar-fill {
+  height:100%; background:linear-gradient(90deg, var(--sakura), var(--xp-color));
+  transition:width .6s ease; border-radius:0 2px 2px 0;
+}
+
+/* ── CONFETTI ── */
+.confetti-piece {
+  position:fixed; width:8px; height:8px; border-radius:2px;
+  pointer-events:none; z-index:9001;
+  animation: confettiFall 1.4s ease-in forwards;
+}
+@keyframes confettiFall {
+  0%   { opacity:1; transform:translateY(0) rotate(0deg); }
+  100% { opacity:0; transform:translateY(80vh) rotate(540deg); }
+}
+
+/* ── LEVEL BADGE ── */
+.level-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  background:linear-gradient(135deg,var(--purple),var(--sakura-dark));
+  color:white; border-radius:99px; padding:4px 12px;
+  font-size:.68rem; letter-spacing:.08em; font-weight:600;
+}
+.xp-label { font-size:.65rem; color:var(--sakura); letter-spacing:.06em; }
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #1a1028 0%, #2d1545 100%);
+  color: var(--paper);
+  padding: 14px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  border-bottom: 3px solid var(--sakura);
+  box-shadow: 0 2px 20px rgba(96,48,160,0.3);
+}
+.logo { font-family: 'Shippori Mincho', serif; font-size: 1.35rem; letter-spacing: .06em; }
+.logo span { color: var(--sakura); }
+.logo-sub { font-size: .66rem; color: #c8a8e8; margin-top: 1px; letter-spacing: .14em; text-transform: uppercase; }
+.streak { font-size: .72rem; color: var(--xp-color); letter-spacing: .08em; }
+
+/* ── NAV ── */
+nav {
+  background: var(--paper2); border-bottom: 2px solid var(--border);
+  display: flex; overflow-x: auto; padding: 0 20px; gap: 0;
+  position: sticky; top: 61px; z-index: 100;
+}
+.tab {
+  padding: 13px 18px; font-size: .73rem; font-family: 'DM Mono', monospace;
+  letter-spacing: .09em; color: var(--grey); cursor: pointer;
+  border: none; border-bottom: 3px solid transparent;
+  background: none; white-space: nowrap; text-transform: uppercase;
+  transition: color .15s, border-color .15s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--red); border-bottom-color: var(--red); font-weight: 500; }
+
+/* ── MAIN ── */
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── TYPOGRAPHY ── */
+.page-title { font-family: 'Shippori Mincho', serif; font-size: 1.9rem; margin-bottom: 4px; }
+.page-title em { font-style: italic; color: var(--red); }
+.page-desc { color: var(--grey); font-size: .78rem; margin-bottom: 24px; letter-spacing: .04em; }
+h2.section-h { font-family: 'Shippori Mincho', serif; font-size: 1.15rem; margin: 28px 0 14px; border-left: 3px solid var(--gold); padding-left: 10px; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block; font-size: .62rem; padding: 2px 9px;
+  border-radius: 99px; letter-spacing: .05em; font-weight: 500;
+}
+.tag-red { background: var(--red-soft); color: var(--red); }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-gold { background: var(--gold-light); color: var(--gold); }
+.tag-purple { background: var(--purple-light); color: var(--purple); }
+.tag-grey { background: var(--paper3); color: var(--grey); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-block; padding: 10px 24px;
+  background: var(--ink); color: var(--paper);
+  border: none; border-radius: 6px;
+  font-family: 'DM Mono', monospace; font-size: .78rem;
+  letter-spacing: .07em; cursor: pointer; text-transform: uppercase;
+  transition: background .15s;
+}
+.btn:hover { background: var(--red); }
+.btn.outline { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+.btn.outline:hover { background: var(--paper3); }
+.btn.green-btn { background: var(--green); }
+.btn.green-btn:hover { background: #2d8a56; }
+
+/* ── FILTER BAR ── */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; align-items: center; }
+.filter-bar input, .filter-bar select {
+  background: white; border: 1.5px solid var(--border); border-radius: 6px;
+  padding: 8px 13px; font-family: 'DM Mono', monospace; font-size: .78rem;
+  color: var(--ink); outline: none; transition: border-color .15s;
+}
+.filter-bar input { flex: 1; min-width: 200px; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--red); }
+.count-badge { font-size: .7rem; color: var(--grey); margin-left: auto; }
+
+/* ── CARDS ── */
+.card {
+  background: white; border: 1.5px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+
+/* ──────────────────────────────────────────
+   DASHBOARD
+──────────────────────────────────────────*/
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 14px; margin-bottom: 28px; }
+.stat-card { background: white; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; box-shadow: var(--shadow); }
+.stat-card .n { font-family: 'Shippori Mincho', serif; font-size: 2.6rem; color: var(--red); line-height: 1; }
+.stat-card .l { font-size: .65rem; text-transform: uppercase; letter-spacing: .1em; color: var(--grey); margin-top: 5px; }
+
+/* ── FLASHCARD ── */
+.fc-layout { max-width:600px; margin:0 auto; }
+.fc-deck-selector { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+.fc-deck-btn {
+  padding:8px 18px; border-radius:99px; border:2px solid var(--border);
+  background:white; font-family:'DM Mono',monospace; font-size:.74rem;
+  cursor:pointer; transition:all .15s; color:var(--grey);
+}
+.fc-deck-btn.active { border-color:var(--sakura-dark); background:var(--red-soft); color:var(--sakura-dark); font-weight:600; }
+.fc-deck-btn:hover:not(.active) { border-color:var(--purple); color:var(--purple); }
+
+.fc-stats { display:flex; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+.fc-stat { text-align:center; flex:1; min-width:60px; background:white; border-radius:10px; padding:10px; border:1.5px solid var(--border); }
+.fc-stat-n { font-family:'Shippori Mincho',serif; font-size:1.5rem; color:var(--sakura-dark); }
+.fc-stat-l { font-size:.62rem; color:var(--grey); text-transform:uppercase; letter-spacing:.08em; }
+.fc-stat-daily.goal-done { border-color:var(--sakura); background:linear-gradient(135deg,#fff5f8,#fff); }
+.fc-stat-daily.goal-done .fc-stat-n { color:#c0392b; }
+
+/* Daily goal celebration banner */
+.fc-goal-banner {
+  display:none; position:fixed; top:80px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--sakura),#f8b4c8);
+  color:white; padding:14px 28px; border-radius:16px; font-family:'Shippori Mincho',serif;
+  font-size:1.1rem; font-weight:600; z-index:9999; text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.18); animation:goalPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes goalPop {
+  from { opacity:0; transform:translateX(-50%) scale(.7); }
+  to   { opacity:1; transform:translateX(-50%) scale(1); }
+}
+
+.fc-arena {
+  perspective:1000px; height:260px; margin-bottom:20px; cursor:pointer;
+}
+.fc-card-inner {
+  width:100%; height:100%; position:relative;
+  transform-style:preserve-3d; transition:transform .45s cubic-bezier(.4,0,.2,1);
+}
+.fc-card-inner.flipped { transform:rotateY(180deg); }
+.fc-front, .fc-back {
+  position:absolute; inset:0; backface-visibility:hidden;
+  border-radius:18px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px;
+  padding:30px; box-shadow:var(--shadow-lg);
+  border:2px solid var(--border);
+}
+.fc-front {
+  background:linear-gradient(145deg,#fff,var(--paper2));
+}
+.fc-back {
+  background:linear-gradient(145deg,var(--purple-light),var(--red-soft));
+  transform:rotateY(180deg);
+}
+.fc-jp { font-family:'Noto Serif JP',serif; font-size:2.6rem; color:var(--ink); line-height:1.2; text-align:center; }
+.fc-reading { font-size:.88rem; color:var(--purple); font-family:'Noto Sans JP',sans-serif; }
+.fc-en { font-size:1.1rem; color:var(--ink); text-align:center; line-height:1.5; font-family:'DM Mono',monospace; }
+.fc-hint { font-size:.7rem; color:var(--grey); letter-spacing:.08em; text-transform:uppercase; }
+.fc-flip-hint { font-size:.68rem; color:var(--grey); text-align:center; margin-top:-8px; letter-spacing:.08em; }
+.fc-controls { display:flex; gap:12px; justify-content:center; margin-bottom:18px; }
+.fc-btn {
+  padding:12px 28px; border-radius:99px; border:2px solid; font-family:'DM Mono',monospace;
+  font-size:.8rem; cursor:pointer; transition:all .15s; font-weight:600;
+}
+.fc-again { background:var(--red-soft); color:var(--red); border-color:var(--red); }
+.fc-again:hover { background:var(--red); color:white; }
+.fc-hard  { background:var(--gold-light); color:var(--gold); border-color:var(--gold); }
+.fc-hard:hover  { background:var(--gold); color:white; }
+.fc-good  { background:var(--green-light); color:var(--green); border-color:var(--green); }
+.fc-good:hover  { background:var(--green); color:white; }
+.fc-controls-wrap { opacity:0; transition:opacity .3s; }
+.fc-controls-wrap.visible { opacity:1; }
+.fc-progress-bar { background:var(--border); border-radius:99px; height:6px; margin-bottom:14px; overflow:hidden; }
+.fc-progress-fill { height:100%; background:linear-gradient(90deg,var(--sakura),var(--purple)); transition:width .4s ease; border-radius:99px; }
+.fc-done { text-align:center; padding:40px 20px; }
+.fc-done-emoji { font-size:3rem; margin-bottom:12px; }
+.fc-done-title { font-family:'Shippori Mincho',serif; font-size:1.5rem; margin-bottom:8px; }
+.fc-done-sub { font-size:.8rem; color:var(--grey); margin-bottom:20px; }
+
+/* ── Multiple Choice ── */
+.fc-mc-wrap { display:flex; flex-direction:column; gap:12px; }
+.fc-mc-card {
+  background:linear-gradient(145deg,#fff,var(--paper2));
+  border:2px solid var(--border); border-radius:18px;
+  padding:28px 24px; text-align:center; box-shadow:var(--shadow-lg);
+  position:relative; min-height:140px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px;
+}
+.fc-mc-label { font-size:.65rem; color:var(--grey); text-transform:uppercase; letter-spacing:.1em; margin-bottom:4px; }
+.fc-mc-card .fc-jp { font-size:2.8rem; }
+.fc-mc-known-badge {
+  position:absolute; top:10px; right:14px;
+  background:var(--green-light); color:var(--green);
+  font-size:.7rem; font-weight:700; border-radius:99px;
+  padding:3px 10px; border:1.5px solid var(--green);
+}
+.fc-mc-choices {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.fc-mc-btn {
+  padding:14px 10px; border-radius:14px;
+  border:2px solid var(--border); background:var(--card-bg);
+  font-family:'Noto Sans JP',sans-serif; font-size:1rem;
+  cursor:pointer; transition:all .15s; color:var(--ink);
+  text-align:center; line-height:1.3; font-weight:500;
+  -webkit-tap-highlight-color:transparent; outline:none;
+}
+.fc-mc-btn:hover:not(:disabled), .fc-mc-btn:focus:not(:disabled) { border-color:var(--purple); background:var(--purple-light); }
+.fc-mc-btn.correct, .fc-mc-btn.correct:focus { background:var(--green-light); border-color:var(--green); color:var(--green); font-weight:700; }
+.fc-mc-btn.wrong, .fc-mc-btn.wrong:focus   { background:var(--red-soft);   border-color:var(--red);   color:var(--red);   }
+.fc-mc-btn:disabled { cursor:default; opacity:.85; }
+.fc-mc-feedback {
+  text-align:center; border-radius:12px; padding:10px 16px;
+  font-size:.82rem; font-weight:600; letter-spacing:.02em;
+}
+.fc-mc-feedback.correct-fb { background:var(--green-light); color:var(--green); border:1.5px solid var(--green); }
+.fc-mc-feedback.wrong-fb   { background:var(--red-soft);   color:var(--red);   border:1.5px solid var(--red); }
+.fc-mc-progress-row { display:flex; gap:4px; justify-content:center; margin-top:4px; }
+.fc-mc-pip {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--border); transition:background .2s;
+}
+.fc-mc-pip.filled { background:var(--green); }
+.fc-mc-pip.needed { background:var(--sakura); }
+
+/* ── GRADED READER ── */
+.gr-passages { display:flex; flex-direction:column; gap:16px; }
+.gr-passage-card {
+  background:white; border:2px solid var(--border); border-radius:14px;
+  overflow:hidden; box-shadow:var(--shadow);
+  transition:box-shadow .15s;
+}
+.gr-passage-card:hover { box-shadow:var(--shadow-lg); }
+.gr-passage-header {
+  padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+  cursor:pointer; background:linear-gradient(90deg,var(--paper2),var(--paper));
+  border-bottom:1.5px solid var(--border);
+}
+.gr-passage-title { font-family:'Shippori Mincho',serif; font-size:1.1rem; }
+.gr-passage-meta { display:flex; gap:8px; align-items:center; }
+.gr-body { display:none; padding:20px; }
+.gr-body.open { display:block; animation:fadeIn .2s ease; }
+.gr-text {
+  font-family:'Noto Sans JP',sans-serif; font-size:.92rem; line-height:2;
+  color:var(--ink); background:var(--paper2); border-radius:10px;
+  padding:18px 20px; margin-bottom:20px; border-left:3px solid var(--sakura);
+}
+.gr-vocab-box { margin-bottom:16px; }
+.gr-vocab-label { font-size:.65rem; text-transform:uppercase; letter-spacing:.1em; color:var(--grey); margin-bottom:8px; }
+.gr-vocab-list { display:flex; flex-wrap:wrap; gap:7px; }
+.gr-vocab-chip {
+  background:var(--purple-light); border-radius:8px; padding:5px 11px;
+  font-family:'Noto Sans JP',sans-serif; font-size:.78rem; color:var(--purple);
+}
+.gr-vocab-chip span { font-size:.7rem; color:var(--grey); margin-left:5px; }
+.gr-questions { display:flex; flex-direction:column; gap:14px; }
+.gr-q { background:var(--paper2); border-radius:10px; padding:14px 16px; }
+.gr-q-text { font-family:'Noto Sans JP',sans-serif; font-size:.85rem; margin-bottom:10px; font-weight:600; }
+.gr-options { display:flex; flex-direction:column; gap:7px; }
+.gr-option {
+  padding:9px 14px; border-radius:8px; border:1.5px solid var(--border);
+  background:white; font-family:'Noto Sans JP',sans-serif; font-size:.82rem;
+  cursor:pointer; transition:all .15s; text-align:left;
+}
+.gr-option:hover:not([disabled]) { border-color:var(--purple); background:var(--purple-light); }
+.gr-option.correct { background:var(--green-light); border-color:var(--green); color:var(--green); font-weight:600; }
+.gr-option.wrong   { background:var(--red-soft);    border-color:var(--red);   color:var(--red); }
+.gr-option[disabled] { cursor:default; }
+.gr-explanation { font-size:.75rem; color:var(--grey); margin-top:8px; display:none; font-style:italic; }
+.gr-explanation.show { display:block; }
+.gr-mark-read-btn {
+  display:block; width:100%; margin-top:20px; padding:11px;
+  border-radius:10px; border:2px solid var(--green); background:var(--green-light);
+  color:var(--green); font-family:'DM Mono',monospace; font-size:.82rem;
+  letter-spacing:.06em; text-transform:uppercase; cursor:pointer; font-weight:600;
+  transition:all .15s;
+}
+.gr-mark-read-btn:hover { background:var(--green); color:white; }
+.gr-mark-read-btn.is-read { background:var(--green); color:white; cursor:default; }
+.gr-passage-card.is-read .gr-passage-header {
+  background:linear-gradient(90deg,#e8f8f0,#f0fbf5);
+}
+.gr-passage-card.is-read .gr-passage-title::after {
+  content:' ✓'; color:var(--green); font-size:.85rem;
+}
+
+/* Reader filter tabs */
+.gr-filter-tabs {
+  display:flex; gap:8px; margin-bottom:18px;
+}
+.gr-filter-btn {
+  padding:7px 18px; border-radius:20px; border:1.5px solid var(--border);
+  background:white; font-family:'DM Mono',monospace; font-size:.75rem;
+  letter-spacing:.06em; cursor:pointer; transition:all .15s; color:var(--grey);
+}
+.gr-filter-btn.active { background:var(--sakura); border-color:var(--sakura); color:white; font-weight:600; }
+.gr-empty-state { text-align:center; padding:40px 20px; color:var(--grey); font-size:.85rem; }
+
+/* ── STATUS BUTTONS ── */
+.status-btns {
+  display: flex; gap: 6px; margin-top: 8px;
+}
+.status-btn {
+  flex: 1; padding: 5px 0; border-radius: 5px; border: 1.5px solid var(--border);
+  font-family: 'DM Mono', monospace; font-size: .62rem; letter-spacing: .06em;
+  cursor: pointer; background: var(--paper2); color: var(--grey);
+  text-transform: uppercase; transition: all .14s;
+}
+.status-btn:hover { border-color: var(--ink); color: var(--ink); }
+.status-btn.mastered-btn:hover { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.status-btn.review-btn:hover   { border-color: var(--gold);  background: var(--gold-light);  color: var(--gold); }
+.empty { text-align: center; padding: 50px 20px; color: var(--grey); font-size: .84rem; }
+.empty .big { font-family: 'Shippori Mincho', serif; font-size: 2.8rem; margin-bottom: 10px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--paper2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+@media (max-width: 600px) {
+  .q-main { font-size: 1.4rem; }
+  main { padding: 18px 13px 60px; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="xp-bar-wrap"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+
+<header>
+  <div>
+    <div class="logo">🌸 日本語 <span>練習</span></div>
+    <div class="logo-sub">N3 · Miyuki sensei</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div>
+      <div class="level-badge" id="level-badge">見習い</div>
+      <div class="xp-label" id="xp-label" style="text-align:center;margin-top:3px;">0 XP</div>
+    </div>
+    <div id="auth-user-bar">
+      <button onclick="openProgressModal()" style="background:none;border:1px solid var(--border);border-radius:7px;padding:3px 10px;font-size:.68rem;color:var(--grey);cursor:pointer;letter-spacing:.04em">↕ Backup</button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="showPage('dashboard',this)">🏠 Home</button>
+  <button class="tab" onclick="showPage('flashcards',this)">🃏 Flashcards</button>
+  <button class="tab" onclick="showPage('graded-reader',this)">📚 Graded Reader</button>
+</nav>
+
+<main>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-title">おはようございます！ <em>いっしょにがんばりましょう。</em></div>
+  <div class="page-desc">N4合格おめでとう 🎉 — Welcome to your N3 study hub. Upload materials from Miyuki sensei each week and new vocab, grammar, kanji and readings will appear in your Flashcards and Graded Reader.</div>
+  <div class="stats-row" id="stats-row"></div>
+</div>
+<!-- ══ FLASHCARDS ══ -->
+<div id="page-flashcards" class="page">
+  <div class="page-title">🃏 Flashcards <em>スペースド・リピティション</em></div>
+  <div class="page-desc">Pick the correct reading! Get a card right 5 times and it's <strong>known ✓</strong> — graduated from your deck.</div>
+  <div class="fc-layout">
+    <div class="fc-deck-selector" id="fc-deck-selector">
+      <button class="fc-deck-btn active" onclick="selectFcDeck('n5-vocab',this)">📗 N5 All</button>
+      <button class="fc-deck-btn" onclick="selectFcDeck('n4-vocab',this)">📘 N4 All</button>
+      <button class="fc-deck-btn" onclick="selectFcDeck('katakana',this)">🔤 Katakana</button>
+    </div>
+    <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <label style="font-size:0.82rem;color:var(--pink-mid);font-weight:600;white-space:nowrap">📖 By Lesson:</label>
+      <select id="lesson-select" onchange="if(this.value){selectFcDeckByLesson(this.value);}" style="flex:1;min-width:160px;padding:5px 8px;border-radius:8px;border:1.5px solid var(--pink-mid);background:var(--card-bg);color:var(--text);font-size:0.82rem;cursor:pointer">
+        <option value="">— pick a lesson —</option>
+        <optgroup label="N5 · L1–L25">
+          <option value="L1">L1 · わたし / Introductions</option>
+          <option value="L2">L2 · これ / Objects</option>
+          <option value="L3">L3 · ここ / Places</option>
+          <option value="L4">L4 · 時間 / Time</option>
+          <option value="L5">L5 · 行きます / Going</option>
+          <option value="L6">L6 · 食べます / Eating &amp; Drinking</option>
+          <option value="L7">L7 · あげます / Giving</option>
+          <option value="L8">L8 · 形容詞 / Adjectives</option>
+          <option value="L9">L9 · 好き / Likes &amp; Dislikes</option>
+          <option value="L10">L10 · います / Location</option>
+          <option value="L11">L11 · 家族 / Family</option>
+          <option value="L12">L12 · 季節 / Seasons</option>
+          <option value="L13">L13 · 旅行 / Travel</option>
+          <option value="L14">L14 · つける / Actions</option>
+          <option value="L15">L15 · 作る / Making</option>
+          <option value="L16">L16 · 乗る / Transport</option>
+          <option value="L17">L17 · 忘れます / Verbs</option>
+          <option value="L18">L18 · できます / Abilities</option>
+          <option value="L19">L19 · 旅行 / Travel Verbs</option>
+          <option value="L20">L20 · 要ります / Needs</option>
+          <option value="L21">L21 · 思います / Opinions</option>
+          <option value="L22">L22 · 着ます / Wearing</option>
+          <option value="L23">L23 · 道 / Directions</option>
+          <option value="L24">L24 · くれます / Giving</option>
+          <option value="L25">L25 · 考えます / Thinking</option>
+        </optgroup>
+        <optgroup label="N4 · L26–L50">
+          <option value="L26">L26 · 探します / Searching</option>
+          <option value="L27">L27 · 見えます / Perception</option>
+          <option value="L28">L28 · 踊ります / Work &amp; Dance</option>
+          <option value="L29">L29 · 壊れます / Breaking</option>
+          <option value="L30">L30 · 貼ります / Arranging</option>
+          <option value="L31">L31 · 合格 / Applying</option>
+          <option value="L32">L32 · 運動 / Health</option>
+          <option value="L33">L33 · 規則 / Rules</option>
+          <option value="L34">L34 · 文化 / Culture</option>
+          <option value="L35">L35 · 海外 / Abroad</option>
+          <option value="L36">L36 · 慣れます / Getting Used To</option>
+          <option value="L37">L37 · 褒めます / Praise</option>
+          <option value="L38">L38 · 参加 / Participation</option>
+          <option value="L39">L39 · 気持ち / Feelings</option>
+          <option value="L40">L40 · 測ります / Measuring</option>
+          <option value="L42">L42 · 包みます / Cooking &amp; Society</option>
+          <option value="L43">L43 · 増えます / Changes</option>
+          <option value="L44">L44 · 泣きます / Emotions</option>
+          <option value="L45">L45 · 信じます / Believing</option>
+          <option value="L47">L47 · 吹きます / Nature</option>
+          <option value="L49">L49 · 利用 / Using</option>
+          <option value="L50">L50 · 淹れます / Final Lesson</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="fc-stats">
+      <div class="fc-stat"><div class="fc-stat-n" id="fc-stat-remaining">—</div><div class="fc-stat-l">To Master</div></div>
+      <div class="fc-stat"><div class="fc-stat-n" id="fc-stat-correct">0</div><div class="fc-stat-l">✓ Session</div></div>
+      <div class="fc-stat"><div class="fc-stat-n" id="fc-stat-known">0</div><div class="fc-stat-l">🎓 Known</div></div>
+      <div class="fc-stat"><div class="fc-stat-n" id="fc-stat-streak">0🔥</div><div class="fc-stat-l">Streak</div></div>
+      <div class="fc-stat fc-stat-daily" id="fc-stat-daily-wrap"><div class="fc-stat-n" id="fc-stat-daily">0/30</div><div class="fc-stat-l">📅 Today</div></div>
+    </div>
+    <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress" style="width:0%"></div></div>
+    <!-- Multiple choice card -->
+    <div class="fc-mc-wrap" id="fc-mc-wrap">
+      <div class="fc-mc-card" id="fc-mc-card">
+        <div class="fc-mc-label" id="fc-mc-label">What is the reading?</div>
+        <div class="fc-jp" id="fc-jp">—</div>
+        <div class="fc-en" id="fc-en" style="font-size:.85rem;color:var(--grey);margin-top:4px"></div>
+        <div class="fc-mc-known-badge" id="fc-mc-known-badge" style="display:none">🎓 Known!</div>
+      </div>
+      <div class="fc-mc-choices" id="fc-mc-choices"></div>
+      <div class="fc-mc-feedback" id="fc-mc-feedback" style="display:none"></div>
+    </div>
+    <div class="fc-done" id="fc-done" style="display:none">
+      <div class="fc-done-emoji">🌸</div>
+      <div class="fc-done-title">セッション完了！</div>
+      <div class="fc-done-sub" id="fc-done-sub">Great work!</div>
+      <button class="btn btn-red" onclick="startFcDeck()">Start Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GRADED READER ══ -->
+<div id="page-graded-reader" class="page">
+  <div class="page-title">📚 Graded Reader <em>読解練習</em></div>
+  <div class="page-desc">N4/N5 level passages with vocabulary highlights and JLPT-style comprehension questions.</div>
+  <div class="gr-filter-tabs">
+    <button class="gr-filter-btn active" id="gr-tab-unread" onclick="setGrFilter('unread',this)">📖 To Read</button>
+    <button class="gr-filter-btn" id="gr-tab-read" onclick="setGrFilter('read',this)">✓ Completed</button>
+  </div>
+  <div class="gr-passages" id="gr-passages"></div>
+</div>
+
+</main>
+
+<script>
+// ── Supabase client ───────────────────────────────────────────────────
+const SUPA_URL = 'https://zvxpzudgplwuyygdflay.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2eHB6dWRncGx3dXl5Z2RmbGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5OTAwNjcsImV4cCI6MjA5MTU2NjA2N30.IUCC3srnFDgvDtspdAwBm5aHL_I1aNQzm0DRjrzXtYg';
+const _supa = supabase.createClient(SUPA_URL, SUPA_KEY, {
+  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+});
+let _supaUser = null;
+
+// ── STORE: in-memory cache + Supabase backend ─────────────────────────
+const STORE = (() => {
+  const mem = {};
+  // Seed from localStorage (migration path)
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k) mem[k] = localStorage.getItem(k);
+    }
+  } catch(e) {}
+
+  async function supaLoad() {
+    if (!_supaUser) return;
+    const { data, error } = await _supa.from('progress').select('key,value').eq('user_id', _supaUser.id);
+    if (error) { console.warn('[STORE] load error', error); return; }
+    data.forEach(row => { mem[row.key] = row.value; });
+  }
+
+  function supaSave(key, val) {
+    if (!_supaUser) return;
+    _supa.from('progress')
+      .upsert({ user_id: _supaUser.id, key, value: val }, { onConflict: 'user_id,key' })
+      .then(({ error }) => { if (error) console.warn('[STORE] save error', key, error); });
+  }
+
+  return {
+    getItem(key) { return mem[key] !== undefined ? mem[key] : null; },
+    setItem(key, val) { mem[key] = val; supaSave(key, val); },
+    keys() { return Object.keys(mem); },
+    hydrate: supaLoad
+  };
+})();
+
+// ── Auth helpers ──────────────────────────────────────────────────────
+function showAuthScreen(show) {
+  document.getElementById('auth-screen').style.display = show ? 'flex' : 'none';
+}
+
+async function sendMagicLink() {
+  const email = document.getElementById('auth-email').value.trim();
+  const msg = document.getElementById('auth-msg');
+  const btn = document.getElementById('auth-btn');
+  if (!email) { msg.textContent = 'Please enter your email.'; msg.className = 'error'; return; }
+  btn.disabled = true;
+  msg.textContent = 'Sending…'; msg.className = '';
+  const { error } = await _supa.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.href }
+  });
+  if (error) { msg.textContent = error.message; msg.className = 'error'; btn.disabled = false; }
+  else { msg.textContent = '✓ Check your email for the login link!'; msg.className = 'success'; }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const el = document.getElementById('auth-email');
+  if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') sendMagicLink(); });
+});
+
+
+// Format: {jp, reading, en, lesson, level}
+// ═══════════════════════════════════════════════════════════
+const VOCAB_DATA = [
+// ── L1 (N5) ──────────────────────────────────────────────
+{jp:'わたし',reading:'わたし',en:'I, me',lesson:'L1',level:'N5'},
+{jp:'あなた',reading:'あなた',en:'you',lesson:'L1',level:'N5'},
+{jp:'あの人',reading:'あのひと',en:'that person',lesson:'L1',level:'N5'},
+{jp:'先生',reading:'せんせい',en:'teacher',lesson:'L1',level:'N5'},
+{jp:'学生',reading:'がくせい',en:'student',lesson:'L1',level:'N5'},
+{jp:'会社員',reading:'かいしゃいん',en:'company employee',lesson:'L1',level:'N5'},
+{jp:'医者',reading:'いしゃ',en:'doctor',lesson:'L1',level:'N5'},
+{jp:'大学',reading:'だいがく',en:'university',lesson:'L1',level:'N5'},
+{jp:'病院',reading:'びょういん',en:'hospital',lesson:'L1',level:'N5'},
+{jp:'日本語',reading:'にほんご',en:'Japanese language',lesson:'L1',level:'N5'},
+{jp:'なん',reading:'なん',en:'what',lesson:'L1',level:'N5'},
+{jp:'〜さん',reading:'さん',en:'Mr/Mrs/Ms (suffix)',lesson:'L1',level:'N5'},
+{jp:'はい',reading:'はい',en:'yes',lesson:'L1',level:'N5'},
+{jp:'いいえ',reading:'いいえ',en:'no',lesson:'L1',level:'N5'},
+// ── L2 (N5) ──────────────────────────────────────────────
+{jp:'これ',reading:'これ',en:'this (thing)',lesson:'L2',level:'N5'},
+{jp:'それ',reading:'それ',en:'that (thing)',lesson:'L2',level:'N5'},
+{jp:'あれ',reading:'あれ',en:'that (over there)',lesson:'L2',level:'N5'},
+{jp:'本',reading:'ほん',en:'book',lesson:'L2',level:'N5'},
+{jp:'辞書',reading:'じしょ',en:'dictionary',lesson:'L2',level:'N5'},
+{jp:'雑誌',reading:'ざっし',en:'magazine',lesson:'L2',level:'N5'},
+{jp:'新聞',reading:'しんぶん',en:'newspaper',lesson:'L2',level:'N5'},
+{jp:'ノート',reading:'ノート',en:'notebook',lesson:'L2',level:'N5'},
+{jp:'鉛筆',reading:'えんぴつ',en:'pencil',lesson:'L2',level:'N5'},
+{jp:'カード',reading:'カード',en:'card',lesson:'L2',level:'N5'},
+{jp:'テープ',reading:'テープ',en:'tape',lesson:'L2',level:'N5'},
+{jp:'テレビ',reading:'テレビ',en:'television',lesson:'L2',level:'N5'},
+{jp:'ラジオ',reading:'ラジオ',en:'radio',lesson:'L2',level:'N5'},
+{jp:'時計',reading:'とけい',en:'watch, clock',lesson:'L2',level:'N5'},
+{jp:'傘',reading:'かさ',en:'umbrella',lesson:'L2',level:'N5'},
+{jp:'かばん',reading:'かばん',en:'bag',lesson:'L2',level:'N5'},
+{jp:'靴',reading:'くつ',en:'shoes',lesson:'L2',level:'N5'},
+{jp:'ネクタイ',reading:'ネクタイ',en:'necktie',lesson:'L2',level:'N5'},
+{jp:'〜語',reading:'ご',en:'language (suffix)',lesson:'L2',level:'N5'},
+// ── L3 (N5) ──────────────────────────────────────────────
+{jp:'ここ',reading:'ここ',en:'here',lesson:'L3',level:'N5'},
+{jp:'そこ',reading:'そこ',en:'there',lesson:'L3',level:'N5'},
+{jp:'あそこ',reading:'あそこ',en:'over there',lesson:'L3',level:'N5'},
+{jp:'教室',reading:'きょうしつ',en:'classroom',lesson:'L3',level:'N5'},
+{jp:'食堂',reading:'しょくどう',en:'cafeteria, canteen',lesson:'L3',level:'N5'},
+{jp:'事務所',reading:'じむしょ',en:'office',lesson:'L3',level:'N5'},
+{jp:'会議室',reading:'かいぎしつ',en:'conference room',lesson:'L3',level:'N5'},
+{jp:'トイレ',reading:'トイレ',en:'toilet',lesson:'L3',level:'N5'},
+{jp:'電話',reading:'でんわ',en:'telephone',lesson:'L3',level:'N5'},
+{jp:'机',reading:'つくえ',en:'desk',lesson:'L3',level:'N5'},
+{jp:'椅子',reading:'いす',en:'chair',lesson:'L3',level:'N5'},
+{jp:'コンピューター',reading:'コンピューター',en:'computer',lesson:'L3',level:'N5'},
+{jp:'エレベーター',reading:'エレベーター',en:'elevator',lesson:'L3',level:'N5'},
+{jp:'階段',reading:'かいだん',en:'stairs',lesson:'L3',level:'N5'},
+// ── L4 (N5) ──────────────────────────────────────────────
+{jp:'起きます',reading:'おきます',en:'wake up, get up',lesson:'L4',level:'N5'},
+{jp:'寝ます',reading:'ねます',en:'sleep, go to bed',lesson:'L4',level:'N5'},
+{jp:'働きます',reading:'はたらきます',en:'work',lesson:'L4',level:'N5'},
+{jp:'デパート',reading:'デパート',en:'department store',lesson:'L4',level:'N5'},
+{jp:'銀行',reading:'ぎんこう',en:'bank',lesson:'L4',level:'N5'},
+{jp:'郵便局',reading:'ゆうびんきょく',en:'post office',lesson:'L4',level:'N5'},
+{jp:'今',reading:'いま',en:'now',lesson:'L4',level:'N5'},
+{jp:'〜時',reading:'じ',en:'o\'clock (suffix)',lesson:'L4',level:'N5'},
+{jp:'〜分',reading:'ふん',en:'minutes (suffix)',lesson:'L4',level:'N5'},
+{jp:'午前',reading:'ごぜん',en:'AM, morning',lesson:'L4',level:'N5'},
+{jp:'午後',reading:'ごご',en:'PM, afternoon',lesson:'L4',level:'N5'},
+{jp:'朝',reading:'あさ',en:'morning',lesson:'L4',level:'N5'},
+{jp:'昼',reading:'ひる',en:'noon, daytime',lesson:'L4',level:'N5'},
+{jp:'夜',reading:'よる',en:'evening, night',lesson:'L4',level:'N5'},
+{jp:'今日',reading:'きょう',en:'today',lesson:'L4',level:'N5'},
+{jp:'明日',reading:'あした',en:'tomorrow',lesson:'L4',level:'N5'},
+{jp:'昨日',reading:'きのう',en:'yesterday',lesson:'L4',level:'N5'},
+{jp:'曜日',reading:'ようび',en:'day of the week',lesson:'L4',level:'N5'},
+// ── L5 (N5) ──────────────────────────────────────────────
+{jp:'行きます',reading:'いきます',en:'go',lesson:'L5',level:'N5'},
+{jp:'来ます',reading:'きます',en:'come',lesson:'L5',level:'N5'},
+{jp:'帰ります',reading:'かえります',en:'go home, return',lesson:'L5',level:'N5'},
+{jp:'電車',reading:'でんしゃ',en:'train',lesson:'L5',level:'N5'},
+{jp:'新幹線',reading:'しんかんせん',en:'Shinkansen, bullet train',lesson:'L5',level:'N5'},
+{jp:'自転車',reading:'じてんしゃ',en:'bicycle',lesson:'L5',level:'N5'},
+{jp:'バス',reading:'バス',en:'bus',lesson:'L5',level:'N5'},
+{jp:'飛行機',reading:'ひこうき',en:'aeroplane',lesson:'L5',level:'N5'},
+{jp:'船',reading:'ふね',en:'ship, boat',lesson:'L5',level:'N5'},
+{jp:'車',reading:'くるま',en:'car',lesson:'L5',level:'N5'},
+{jp:'タクシー',reading:'タクシー',en:'taxi',lesson:'L5',level:'N5'},
+{jp:'一人で',reading:'ひとりで',en:'alone, by oneself',lesson:'L5',level:'N5'},
+// ── L6 (N5) ──────────────────────────────────────────────
+{jp:'食べます',reading:'たべます',en:'eat',lesson:'L6',level:'N5'},
+{jp:'飲みます',reading:'のみます',en:'drink',lesson:'L6',level:'N5'},
+{jp:'見ます',reading:'みます',en:'look at, watch',lesson:'L6',level:'N5'},
+{jp:'聞きます',reading:'ききます',en:'listen, ask',lesson:'L6',level:'N5'},
+{jp:'読みます',reading:'よみます',en:'read',lesson:'L6',level:'N5'},
+{jp:'書きます',reading:'かきます',en:'write',lesson:'L6',level:'N5'},
+{jp:'買います',reading:'かいます',en:'buy',lesson:'L6',level:'N5'},
+{jp:'撮ります',reading:'とります',en:'take (a photo)',lesson:'L6',level:'N5'},
+{jp:'会います',reading:'あいます',en:'meet',lesson:'L6',level:'N5'},
+{jp:'コーヒー',reading:'コーヒー',en:'coffee',lesson:'L6',level:'N5'},
+{jp:'お茶',reading:'おちゃ',en:'tea (Japanese)',lesson:'L6',level:'N5'},
+{jp:'水',reading:'みず',en:'water',lesson:'L6',level:'N5'},
+{jp:'お酒',reading:'おさけ',en:'alcohol, sake',lesson:'L6',level:'N5'},
+{jp:'牛乳',reading:'ぎゅうにゅう',en:'milk',lesson:'L6',level:'N5'},
+{jp:'ジュース',reading:'ジュース',en:'juice',lesson:'L6',level:'N5'},
+{jp:'パン',reading:'パン',en:'bread',lesson:'L6',level:'N5'},
+{jp:'映画',reading:'えいが',en:'film, movie',lesson:'L6',level:'N5'},
+{jp:'音楽',reading:'おんがく',en:'music',lesson:'L6',level:'N5'},
+// ── L7 (N5) ──────────────────────────────────────────────
+{jp:'切ります',reading:'きります',en:'cut',lesson:'L7',level:'N5'},
+{jp:'送ります',reading:'おくります',en:'send',lesson:'L7',level:'N5'},
+{jp:'あげます',reading:'あげます',en:'give (to someone)',lesson:'L7',level:'N5'},
+{jp:'もらいます',reading:'もらいます',en:'receive',lesson:'L7',level:'N5'},
+{jp:'貸します',reading:'かします',en:'lend',lesson:'L7',level:'N5'},
+{jp:'借ります',reading:'かります',en:'borrow',lesson:'L7',level:'N5'},
+{jp:'教えます',reading:'おしえます',en:'teach, tell',lesson:'L7',level:'N5'},
+{jp:'習います',reading:'ならいます',en:'learn',lesson:'L7',level:'N5'},
+{jp:'電話します',reading:'でんわします',en:'phone, call',lesson:'L7',level:'N5'},
+{jp:'誕生日',reading:'たんじょうび',en:'birthday',lesson:'L7',level:'N5'},
+{jp:'プレゼント',reading:'プレゼント',en:'present, gift',lesson:'L7',level:'N5'},
+{jp:'花',reading:'はな',en:'flower',lesson:'L7',level:'N5'},
+{jp:'お金',reading:'おかね',en:'money',lesson:'L7',level:'N5'},
+// ── L8 (N5) ──────────────────────────────────────────────
+{jp:'ハンサムな',reading:'ハンサムな',en:'handsome',lesson:'L8',level:'N5'},
+{jp:'きれいな',reading:'きれいな',en:'beautiful, clean',lesson:'L8',level:'N5'},
+{jp:'静かな',reading:'しずかな',en:'quiet',lesson:'L8',level:'N5'},
+{jp:'賑やかな',reading:'にぎやかな',en:'lively, bustling',lesson:'L8',level:'N5'},
+{jp:'有名な',reading:'ゆうめいな',en:'famous',lesson:'L8',level:'N5'},
+{jp:'親切な',reading:'しんせつな',en:'kind',lesson:'L8',level:'N5'},
+{jp:'元気な',reading:'げんきな',en:'healthy, energetic',lesson:'L8',level:'N5'},
+{jp:'暇な',reading:'ひまな',en:'free, not busy',lesson:'L8',level:'N5'},
+{jp:'便利な',reading:'べんりな',en:'convenient',lesson:'L8',level:'N5'},
+{jp:'大きい',reading:'おおきい',en:'big, large',lesson:'L8',level:'N5'},
+{jp:'小さい',reading:'ちいさい',en:'small, little',lesson:'L8',level:'N5'},
+{jp:'新しい',reading:'あたらしい',en:'new',lesson:'L8',level:'N5'},
+{jp:'古い',reading:'ふるい',en:'old',lesson:'L8',level:'N5'},
+{jp:'高い',reading:'たかい',en:'expensive, tall',lesson:'L8',level:'N5'},
+{jp:'安い',reading:'やすい',en:'cheap, inexpensive',lesson:'L8',level:'N5'},
+{jp:'おもしろい',reading:'おもしろい',en:'interesting, funny',lesson:'L8',level:'N5'},
+{jp:'いい',reading:'いい',en:'good',lesson:'L8',level:'N5'},
+{jp:'難しい',reading:'むずかしい',en:'difficult',lesson:'L8',level:'N5'},
+{jp:'やさしい',reading:'やさしい',en:'easy, simple',lesson:'L8',level:'N5'},
+{jp:'暑い',reading:'あつい',en:'hot (weather)',lesson:'L8',level:'N5'},
+{jp:'寒い',reading:'さむい',en:'cold (weather)',lesson:'L8',level:'N5'},
+{jp:'忙しい',reading:'いそがしい',en:'busy',lesson:'L8',level:'N5'},
+// ── L9 (N5) ──────────────────────────────────────────────
+{jp:'分かります',reading:'わかります',en:'understand',lesson:'L9',level:'N5'},
+{jp:'あります',reading:'あります',en:'have, exist (things)',lesson:'L9',level:'N5'},
+{jp:'好きな',reading:'すきな',en:'like, fond of',lesson:'L9',level:'N5'},
+{jp:'嫌いな',reading:'きらいな',en:'dislike',lesson:'L9',level:'N5'},
+{jp:'上手な',reading:'じょうずな',en:'skilled, good at',lesson:'L9',level:'N5'},
+{jp:'下手な',reading:'へたな',en:'unskilled, bad at',lesson:'L9',level:'N5'},
+{jp:'料理',reading:'りょうり',en:'cooking, cuisine',lesson:'L9',level:'N5'},
+{jp:'カラオケ',reading:'カラオケ',en:'karaoke',lesson:'L9',level:'N5'},
+{jp:'スポーツ',reading:'スポーツ',en:'sport',lesson:'L9',level:'N5'},
+{jp:'ゲーム',reading:'ゲーム',en:'game',lesson:'L9',level:'N5'},
+{jp:'よく',reading:'よく',en:'often, well',lesson:'L9',level:'N5'},
+{jp:'たいてい',reading:'たいてい',en:'usually, mostly',lesson:'L9',level:'N5'},
+// ── L10 (N5) ─────────────────────────────────────────────
+{jp:'います',reading:'います',en:'be, exist (living things)',lesson:'L10',level:'N5'},
+{jp:'男の人',reading:'おとこのひと',en:'man',lesson:'L10',level:'N5'},
+{jp:'女の子',reading:'おんなのこ',en:'girl',lesson:'L10',level:'N5'},
+{jp:'犬',reading:'いぬ',en:'dog',lesson:'L10',level:'N5'},
+{jp:'猫',reading:'ねこ',en:'cat',lesson:'L10',level:'N5'},
+{jp:'冷蔵庫',reading:'れいぞうこ',en:'refrigerator',lesson:'L10',level:'N5'},
+{jp:'公園',reading:'こうえん',en:'park',lesson:'L10',level:'N5'},
+{jp:'上',reading:'うえ',en:'above, on top',lesson:'L10',level:'N5'},
+{jp:'下',reading:'した',en:'below, under',lesson:'L10',level:'N5'},
+{jp:'前',reading:'まえ',en:'in front',lesson:'L10',level:'N5'},
+{jp:'後ろ',reading:'うしろ',en:'behind',lesson:'L10',level:'N5'},
+{jp:'右',reading:'みぎ',en:'right',lesson:'L10',level:'N5'},
+{jp:'左',reading:'ひだり',en:'left',lesson:'L10',level:'N5'},
+{jp:'中',reading:'なか',en:'inside',lesson:'L10',level:'N5'},
+{jp:'外',reading:'そと',en:'outside',lesson:'L10',level:'N5'},
+{jp:'隣',reading:'となり',en:'next to',lesson:'L10',level:'N5'},
+// ── L11 (N5) ─────────────────────────────────────────────
+{jp:'りんご',reading:'りんご',en:'apple',lesson:'L11',level:'N5'},
+{jp:'みかん',reading:'みかん',en:'mandarin, orange',lesson:'L11',level:'N5'},
+{jp:'両親',reading:'りょうしん',en:'parents',lesson:'L11',level:'N5'},
+{jp:'兄弟',reading:'きょうだい',en:'siblings',lesson:'L11',level:'N5'},
+{jp:'兄',reading:'あに',en:'older brother',lesson:'L11',level:'N5'},
+{jp:'姉',reading:'あね',en:'older sister',lesson:'L11',level:'N5'},
+{jp:'弟',reading:'おとうと',en:'younger brother',lesson:'L11',level:'N5'},
+{jp:'妹',reading:'いもうと',en:'younger sister',lesson:'L11',level:'N5'},
+{jp:'人',reading:'ひと',en:'person',lesson:'L11',level:'N5'},
+{jp:'一人',reading:'ひとり',en:'one person',lesson:'L11',level:'N5'},
+{jp:'二人',reading:'ふたり',en:'two people',lesson:'L11',level:'N5'},
+{jp:'〜人',reading:'にん',en:'(counter for people)',lesson:'L11',level:'N5'},
+{jp:'たくさん',reading:'たくさん',en:'many, a lot',lesson:'L11',level:'N5'},
+// ── L12 (N5) ─────────────────────────────────────────────
+{jp:'簡単な',reading:'かんたんな',en:'easy, simple',lesson:'L12',level:'N5'},
+{jp:'近い',reading:'ちかい',en:'near, close',lesson:'L12',level:'N5'},
+{jp:'遠い',reading:'とおい',en:'far',lesson:'L12',level:'N5'},
+{jp:'早い',reading:'はやい',en:'early, fast',lesson:'L12',level:'N5'},
+{jp:'遅い',reading:'おそい',en:'late, slow',lesson:'L12',level:'N5'},
+{jp:'多い',reading:'おおい',en:'many, much',lesson:'L12',level:'N5'},
+{jp:'少ない',reading:'すくない',en:'few, little',lesson:'L12',level:'N5'},
+{jp:'季節',reading:'きせつ',en:'season',lesson:'L12',level:'N5'},
+{jp:'春',reading:'はる',en:'spring',lesson:'L12',level:'N5'},
+{jp:'夏',reading:'なつ',en:'summer',lesson:'L12',level:'N5'},
+{jp:'秋',reading:'あき',en:'autumn, fall',lesson:'L12',level:'N5'},
+{jp:'冬',reading:'ふゆ',en:'winter',lesson:'L12',level:'N5'},
+{jp:'天気',reading:'てんき',en:'weather',lesson:'L12',level:'N5'},
+{jp:'雨',reading:'あめ',en:'rain',lesson:'L12',level:'N5'},
+{jp:'雪',reading:'ゆき',en:'snow',lesson:'L12',level:'N5'},
+{jp:'一番',reading:'いちばん',en:'most, number one',lesson:'L12',level:'N5'},
+// ── L13 (N5) ─────────────────────────────────────────────
+{jp:'遊びます',reading:'あそびます',en:'play, have fun',lesson:'L13',level:'N5'},
+{jp:'泳ぎます',reading:'およぎます',en:'swim',lesson:'L13',level:'N5'},
+{jp:'結婚します',reading:'けっこんします',en:'get married',lesson:'L13',level:'N5'},
+{jp:'買い物します',reading:'かいものします',en:'go shopping',lesson:'L13',level:'N5'},
+{jp:'散歩します',reading:'さんぽします',en:'take a walk',lesson:'L13',level:'N5'},
+{jp:'旅行します',reading:'りょこうします',en:'travel',lesson:'L13',level:'N5'},
+{jp:'週末',reading:'しゅうまつ',en:'weekend',lesson:'L13',level:'N5'},
+{jp:'先週',reading:'せんしゅう',en:'last week',lesson:'L13',level:'N5'},
+{jp:'来週',reading:'らいしゅう',en:'next week',lesson:'L13',level:'N5'},
+{jp:'先月',reading:'せんげつ',en:'last month',lesson:'L13',level:'N5'},
+{jp:'来月',reading:'らいげつ',en:'next month',lesson:'L13',level:'N5'},
+{jp:'去年',reading:'きょねん',en:'last year',lesson:'L13',level:'N5'},
+{jp:'来年',reading:'らいねん',en:'next year',lesson:'L13',level:'N5'},
+// ── L14 (N5) ─────────────────────────────────────────────
+{jp:'つけます',reading:'つけます',en:'turn on (lights/TV)',lesson:'L14',level:'N5'},
+{jp:'消します',reading:'けします',en:'turn off, erase',lesson:'L14',level:'N5'},
+{jp:'開けます',reading:'あけます',en:'open',lesson:'L14',level:'N5'},
+{jp:'閉めます',reading:'しめます',en:'close, shut',lesson:'L14',level:'N5'},
+{jp:'急ぎます',reading:'いそぎます',en:'hurry',lesson:'L14',level:'N5'},
+{jp:'待ちます',reading:'まちます',en:'wait',lesson:'L14',level:'N5'},
+{jp:'止まります',reading:'とまります',en:'stop',lesson:'L14',level:'N5'},
+{jp:'曲がります',reading:'まがります',en:'turn, bend',lesson:'L14',level:'N5'},
+{jp:'持ちます',reading:'もちます',en:'hold, carry, have',lesson:'L14',level:'N5'},
+{jp:'取ります',reading:'とります',en:'take, get',lesson:'L14',level:'N5'},
+{jp:'コピーします',reading:'コピーします',en:'copy, photocopy',lesson:'L14',level:'N5'},
+{jp:'もう',reading:'もう',en:'already',lesson:'L14',level:'N5'},
+{jp:'まだ',reading:'まだ',en:'not yet, still',lesson:'L14',level:'N5'},
+{jp:'これから',reading:'これから',en:'from now on',lesson:'L14',level:'N5'},
+// ── L15 (N5) ─────────────────────────────────────────────
+{jp:'作ります',reading:'つくります',en:'make, create',lesson:'L15',level:'N5'},
+{jp:'売ります',reading:'うります',en:'sell',lesson:'L15',level:'N5'},
+{jp:'知ります',reading:'しります',en:'know, learn',lesson:'L15',level:'N5'},
+{jp:'住みます',reading:'すみます',en:'live, reside',lesson:'L15',level:'N5'},
+{jp:'研究します',reading:'けんきゅうします',en:'research, study',lesson:'L15',level:'N5'},
+{jp:'設計します',reading:'せっけいします',en:'design',lesson:'L15',level:'N5'},
+{jp:'机',reading:'つくえ',en:'desk',lesson:'L15',level:'N5'},
+{jp:'建物',reading:'たてもの',en:'building',lesson:'L15',level:'N5'},
+{jp:'橋',reading:'はし',en:'bridge',lesson:'L15',level:'N5'},
+{jp:'有名な',reading:'ゆうめいな',en:'famous',lesson:'L15',level:'N5'},
+{jp:'一緒に',reading:'いっしょに',en:'together',lesson:'L15',level:'N5'},
+// ── L16 (N5) ─────────────────────────────────────────────
+{jp:'乗ります',reading:'のります',en:'ride, get on',lesson:'L16',level:'N5'},
+{jp:'降ります',reading:'おります',en:'get off',lesson:'L16',level:'N5'},
+{jp:'乗り換えます',reading:'のりかえます',en:'transfer (transport)',lesson:'L16',level:'N5'},
+{jp:'浴びます',reading:'あびます',en:'shower, bathe',lesson:'L16',level:'N5'},
+{jp:'若い',reading:'わかい',en:'young',lesson:'L16',level:'N5'},
+{jp:'長い',reading:'ながい',en:'long',lesson:'L16',level:'N5'},
+{jp:'短い',reading:'みじかい',en:'short',lesson:'L16',level:'N5'},
+{jp:'明るい',reading:'あかるい',en:'bright',lesson:'L16',level:'N5'},
+{jp:'暗い',reading:'くらい',en:'dark',lesson:'L16',level:'N5'},
+{jp:'広い',reading:'ひろい',en:'wide, spacious',lesson:'L16',level:'N5'},
+{jp:'狭い',reading:'せまい',en:'narrow, small (space)',lesson:'L16',level:'N5'},
+{jp:'重い',reading:'おもい',en:'heavy',lesson:'L16',level:'N5'},
+{jp:'軽い',reading:'かるい',en:'light (weight)',lesson:'L16',level:'N5'},
+{jp:'シャワー',reading:'シャワー',en:'shower',lesson:'L16',level:'N5'},
+// ── L17 (N5) ─────────────────────────────────────────────
+{jp:'覚えます',reading:'おぼえます',en:'memorise, learn',lesson:'L17',level:'N5'},
+{jp:'忘れます',reading:'わすれます',en:'forget',lesson:'L17',level:'N5'},
+{jp:'払います',reading:'はらいます',en:'pay',lesson:'L17',level:'N5'},
+{jp:'返します',reading:'かえします',en:'return something',lesson:'L17',level:'N5'},
+{jp:'出かけます',reading:'でかけます',en:'go out',lesson:'L17',level:'N5'},
+{jp:'心配します',reading:'しんぱいします',en:'worry',lesson:'L17',level:'N5'},
+{jp:'疲れます',reading:'つかれます',en:'get tired',lesson:'L17',level:'N5'},
+{jp:'洗います',reading:'あらいます',en:'wash',lesson:'L17',level:'N5'},
+{jp:'パスポート',reading:'パスポート',en:'passport',lesson:'L17',level:'N5'},
+{jp:'財布',reading:'さいふ',en:'wallet, purse',lesson:'L17',level:'N5'},
+{jp:'先',reading:'さき',en:'ahead, first',lesson:'L17',level:'N5'},
+{jp:'自分',reading:'じぶん',en:'oneself',lesson:'L17',level:'N5'},
+// ── L18 (N5) ─────────────────────────────────────────────
+{jp:'できます',reading:'できます',en:'can do, be able to',lesson:'L18',level:'N5'},
+{jp:'弾きます',reading:'ひきます',en:'play (string/piano)',lesson:'L18',level:'N5'},
+{jp:'歌います',reading:'うたいます',en:'sing',lesson:'L18',level:'N5'},
+{jp:'集めます',reading:'あつめます',en:'collect, gather',lesson:'L18',level:'N5'},
+{jp:'運転します',reading:'うんてんします',en:'drive',lesson:'L18',level:'N5'},
+{jp:'予約します',reading:'よやくします',en:'book, reserve',lesson:'L18',level:'N5'},
+{jp:'ピアノ',reading:'ピアノ',en:'piano',lesson:'L18',level:'N5'},
+{jp:'ギター',reading:'ギター',en:'guitar',lesson:'L18',level:'N5'},
+{jp:'外国語',reading:'がいこくご',en:'foreign language',lesson:'L18',level:'N5'},
+{jp:'免許',reading:'めんきょ',en:'licence',lesson:'L18',level:'N5'},
+{jp:'料理',reading:'りょうり',en:'cooking, food',lesson:'L18',level:'N5'},
+// ── L19 (N5) ─────────────────────────────────────────────
+{jp:'登ります',reading:'のぼります',en:'climb',lesson:'L19',level:'N5'},
+{jp:'泊まります',reading:'とまります',en:'stay overnight',lesson:'L19',level:'N5'},
+{jp:'掃除します',reading:'そうじします',en:'clean, tidy',lesson:'L19',level:'N5'},
+{jp:'洗濯します',reading:'せんたくします',en:'do laundry',lesson:'L19',level:'N5'},
+{jp:'練習します',reading:'れんしゅうします',en:'practise',lesson:'L19',level:'N5'},
+{jp:'山',reading:'やま',en:'mountain',lesson:'L19',level:'N5'},
+{jp:'海',reading:'うみ',en:'sea, ocean',lesson:'L19',level:'N5'},
+{jp:'川',reading:'かわ',en:'river',lesson:'L19',level:'N5'},
+{jp:'池',reading:'いけ',en:'pond',lesson:'L19',level:'N5'},
+{jp:'一度',reading:'いちど',en:'once, one time',lesson:'L19',level:'N5'},
+{jp:'まだ',reading:'まだ',en:'not yet, still',lesson:'L19',level:'N5'},
+// ── L20 (N5) ─────────────────────────────────────────────
+{jp:'要ります',reading:'いります',en:'need',lesson:'L20',level:'N5'},
+{jp:'調べます',reading:'しらべます',en:'look up, investigate',lesson:'L20',level:'N5'},
+{jp:'修理します',reading:'しゅうりします',en:'repair',lesson:'L20',level:'N5'},
+{jp:'言葉',reading:'ことば',en:'language, word, expression',lesson:'L20',level:'N5'},
+{jp:'着物',reading:'きもの',en:'kimono',lesson:'L20',level:'N5'},
+{jp:'ビザ',reading:'ビザ',en:'visa',lesson:'L20',level:'N5'},
+{jp:'お土産',reading:'おみやげ',en:'souvenir',lesson:'L20',level:'N5'},
+{jp:'自動販売機',reading:'じどうはんばいき',en:'vending machine',lesson:'L20',level:'N5'},
+{jp:'地図',reading:'ちず',en:'map',lesson:'L20',level:'N5'},
+{jp:'使い方',reading:'つかいかた',en:'how to use',lesson:'L20',level:'N5'},
+// ── L21 (N5) ─────────────────────────────────────────────
+{jp:'思います',reading:'おもいます',en:'think, feel',lesson:'L21',level:'N5'},
+{jp:'言います',reading:'いいます',en:'say, tell',lesson:'L21',level:'N5'},
+{jp:'勝ちます',reading:'かちます',en:'win',lesson:'L21',level:'N5'},
+{jp:'負けます',reading:'まけます',en:'lose',lesson:'L21',level:'N5'},
+{jp:'役に立ちます',reading:'やくにたちます',en:'be useful',lesson:'L21',level:'N5'},
+{jp:'夢',reading:'ゆめ',en:'dream',lesson:'L21',level:'N5'},
+{jp:'最近',reading:'さいきん',en:'recently',lesson:'L21',level:'N5'},
+{jp:'社会',reading:'しゃかい',en:'society',lesson:'L21',level:'N5'},
+{jp:'世界',reading:'せかい',en:'world',lesson:'L21',level:'N5'},
+{jp:'絶対に',reading:'ぜったいに',en:'absolutely, definitely',lesson:'L21',level:'N5'},
+// ── L22 (N5) ─────────────────────────────────────────────
+{jp:'着ます',reading:'きます',en:'wear (top/dress)',lesson:'L22',level:'N5'},
+{jp:'履きます',reading:'はきます',en:'wear (shoes/trousers)',lesson:'L22',level:'N5'},
+{jp:'かぶります',reading:'かぶります',en:'wear (hat)',lesson:'L22',level:'N5'},
+{jp:'かけます',reading:'かけます',en:'wear (glasses)',lesson:'L22',level:'N5'},
+{jp:'生まれます',reading:'うまれます',en:'be born',lesson:'L22',level:'N5'},
+{jp:'コート',reading:'コート',en:'coat',lesson:'L22',level:'N5'},
+{jp:'眼鏡',reading:'めがね',en:'glasses',lesson:'L22',level:'N5'},
+{jp:'帽子',reading:'ぼうし',en:'hat, cap',lesson:'L22',level:'N5'},
+{jp:'スカート',reading:'スカート',en:'skirt',lesson:'L22',level:'N5'},
+{jp:'シャツ',reading:'シャツ',en:'shirt',lesson:'L22',level:'N5'},
+{jp:'ジーンズ',reading:'ジーンズ',en:'jeans',lesson:'L22',level:'N5'},
+{jp:'ドレス',reading:'ドレス',en:'dress',lesson:'L22',level:'N5'},
+// ── L23 (N5) ─────────────────────────────────────────────
+{jp:'回します',reading:'まわします',en:'turn, spin',lesson:'L23',level:'N5'},
+{jp:'触ります',reading:'さわります',en:'touch, feel',lesson:'L23',level:'N5'},
+{jp:'渡ります',reading:'わたります',en:'cross (road/bridge)',lesson:'L23',level:'N5'},
+{jp:'曲がります',reading:'まがります',en:'turn (a corner)',lesson:'L23',level:'N5'},
+{jp:'信号',reading:'しんごう',en:'traffic light',lesson:'L23',level:'N5'},
+{jp:'交差点',reading:'こうさてん',en:'intersection',lesson:'L23',level:'N5'},
+{jp:'橋',reading:'はし',en:'bridge',lesson:'L23',level:'N5'},
+{jp:'道',reading:'みち',en:'road, street',lesson:'L23',level:'N5'},
+{jp:'北',reading:'きた',en:'north',lesson:'L23',level:'N5'},
+{jp:'南',reading:'みなみ',en:'south',lesson:'L23',level:'N5'},
+{jp:'東',reading:'ひがし',en:'east',lesson:'L23',level:'N5'},
+{jp:'西',reading:'にし',en:'west',lesson:'L23',level:'N5'},
+// ── L24 (N5) ─────────────────────────────────────────────
+{jp:'くれます',reading:'くれます',en:'give (to me)',lesson:'L24',level:'N5'},
+{jp:'直します',reading:'なおします',en:'fix, correct',lesson:'L24',level:'N5'},
+{jp:'連れて行きます',reading:'つれていきます',en:'take (someone)',lesson:'L24',level:'N5'},
+{jp:'紹介します',reading:'しょうかいします',en:'introduce',lesson:'L24',level:'N5'},
+{jp:'案内します',reading:'あんないします',en:'guide, show around',lesson:'L24',level:'N5'},
+{jp:'迎えます',reading:'むかえます',en:'meet, pick up',lesson:'L24',level:'N5'},
+{jp:'手伝います',reading:'てつだいます',en:'help, assist',lesson:'L24',level:'N5'},
+{jp:'ごちそうします',reading:'ごちそうします',en:'treat (to a meal)',lesson:'L24',level:'N5'},
+{jp:'資料',reading:'しりょう',en:'materials, data',lesson:'L24',level:'N5'},
+{jp:'おかげで',reading:'おかげで',en:'thanks to',lesson:'L24',level:'N5'},
+// ── L25 (N5) ─────────────────────────────────────────────
+{jp:'考えます',reading:'かんがえます',en:'think, consider',lesson:'L25',level:'N5'},
+{jp:'着きます',reading:'つきます',en:'arrive',lesson:'L25',level:'N5'},
+{jp:'頑張ります',reading:'がんばります',en:'do one\'s best',lesson:'L25',level:'N5'},
+{jp:'田舎',reading:'いなか',en:'countryside, home town',lesson:'L25',level:'N5'},
+{jp:'意味',reading:'いみ',en:'meaning',lesson:'L25',level:'N5'},
+{jp:'転勤',reading:'てんきん',en:'job transfer',lesson:'L25',level:'N5'},
+{jp:'ふるさと',reading:'ふるさと',en:'hometown',lesson:'L25',level:'N5'},
+{jp:'自由に',reading:'じゆうに',en:'freely',lesson:'L25',level:'N5'},
+{jp:'絶対に',reading:'ぜったいに',en:'absolutely',lesson:'L25',level:'N5'},
+// ── L26 (N4) ─────────────────────────────────────────────
+{jp:'探します',reading:'さがします',en:'look for, search',lesson:'L26',level:'N4'},
+{jp:'連絡します',reading:'れんらくします',en:'contact, get in touch',lesson:'L26',level:'N4'},
+{jp:'片づきます',reading:'かたづきます',en:'be tidied up',lesson:'L26',level:'N4'},
+{jp:'財布',reading:'さいふ',en:'wallet, purse',lesson:'L26',level:'N4'},
+{jp:'場所',reading:'ばしょ',en:'place, location',lesson:'L26',level:'N4'},
+{jp:'ボランティア',reading:'ボランティア',en:'volunteer',lesson:'L26',level:'N4'},
+{jp:'ニュース',reading:'ニュース',en:'news',lesson:'L26',level:'N4'},
+{jp:'地震',reading:'じしん',en:'earthquake',lesson:'L26',level:'N4'},
+{jp:'火事',reading:'かじ',en:'fire',lesson:'L26',level:'N4'},
+{jp:'事故',reading:'じこ',en:'accident',lesson:'L26',level:'N4'},
+// ── L27 (N4) ─────────────────────────────────────────────
+{jp:'飼います',reading:'かいます',en:'keep (a pet)',lesson:'L27',level:'N4'},
+{jp:'走ります',reading:'はしります',en:'run',lesson:'L27',level:'N4'},
+{jp:'見えます',reading:'みえます',en:'can see, be visible',lesson:'L27',level:'N4'},
+{jp:'聞こえます',reading:'きこえます',en:'can hear, be audible',lesson:'L27',level:'N4'},
+{jp:'建てます',reading:'たてます',en:'build, construct',lesson:'L27',level:'N4'},
+{jp:'ペット',reading:'ペット',en:'pet',lesson:'L27',level:'N4'},
+{jp:'波',reading:'なみ',en:'wave',lesson:'L27',level:'N4'},
+{jp:'花火',reading:'はなび',en:'fireworks',lesson:'L27',level:'N4'},
+{jp:'星',reading:'ほし',en:'star',lesson:'L27',level:'N4'},
+{jp:'夕日',reading:'ゆうひ',en:'sunset',lesson:'L27',level:'N4'},
+{jp:'景色',reading:'けしき',en:'scenery, view',lesson:'L27',level:'N4'},
+// ── L28 (N4) ─────────────────────────────────────────────
+{jp:'踊ります',reading:'おどります',en:'dance',lesson:'L28',level:'N4'},
+{jp:'選びます',reading:'えらびます',en:'choose, select',lesson:'L28',level:'N4'},
+{jp:'通います',reading:'かよいます',en:'commute, go regularly',lesson:'L28',level:'N4'},
+{jp:'景色',reading:'けしき',en:'scenery',lesson:'L28',level:'N4'},
+{jp:'台所',reading:'だいどころ',en:'kitchen',lesson:'L28',level:'N4'},
+{jp:'給料',reading:'きゅうりょう',en:'salary, pay',lesson:'L28',level:'N4'},
+{jp:'ボーナス',reading:'ボーナス',en:'bonus',lesson:'L28',level:'N4'},
+{jp:'将来',reading:'しょうらい',en:'future',lesson:'L28',level:'N4'},
+{jp:'夢',reading:'ゆめ',en:'dream',lesson:'L28',level:'N4'},
+{jp:'目標',reading:'もくひょう',en:'goal, target',lesson:'L28',level:'N4'},
+// ── L29 (N4) ─────────────────────────────────────────────
+{jp:'開きます(自)',reading:'あきます',en:'open (intransitive)',lesson:'L29',level:'N4'},
+{jp:'閉まります',reading:'しまります',en:'close (intransitive)',lesson:'L29',level:'N4'},
+{jp:'壊れます',reading:'こわれます',en:'break, be broken',lesson:'L29',level:'N4'},
+{jp:'割れます',reading:'われます',en:'break, crack',lesson:'L29',level:'N4'},
+{jp:'間違えます',reading:'まちがえます',en:'make a mistake',lesson:'L29',level:'N4'},
+{jp:'お皿',reading:'おさら',en:'plate, dish',lesson:'L29',level:'N4'},
+{jp:'書類',reading:'しょるい',en:'documents, papers',lesson:'L29',level:'N4'},
+{jp:'ドア',reading:'ドア',en:'door',lesson:'L29',level:'N4'},
+{jp:'窓',reading:'まど',en:'window',lesson:'L29',level:'N4'},
+{jp:'電気',reading:'でんき',en:'electricity, light',lesson:'L29',level:'N4'},
+// ── L30 (N4) ─────────────────────────────────────────────
+{jp:'貼ります',reading:'はります',en:'paste, stick',lesson:'L30',level:'N4'},
+{jp:'掛けます',reading:'かけます',en:'hang (on a wall)',lesson:'L30',level:'N4'},
+{jp:'飾ります',reading:'かざります',en:'decorate',lesson:'L30',level:'N4'},
+{jp:'並べます',reading:'ならべます',en:'line up, arrange',lesson:'L30',level:'N4'},
+{jp:'決めます',reading:'きめます',en:'decide',lesson:'L30',level:'N4'},
+{jp:'予習します',reading:'よしゅうします',en:'prepare (for class)',lesson:'L30',level:'N4'},
+{jp:'復習します',reading:'ふくしゅうします',en:'review (lessons)',lesson:'L30',level:'N4'},
+{jp:'ポスター',reading:'ポスター',en:'poster',lesson:'L30',level:'N4'},
+{jp:'絵',reading:'え',en:'picture, painting',lesson:'L30',level:'N4'},
+{jp:'棚',reading:'たな',en:'shelf',lesson:'L30',level:'N4'},
+// ── L31 (N4) ─────────────────────────────────────────────
+{jp:'続けます',reading:'つづけます',en:'continue',lesson:'L31',level:'N4'},
+{jp:'見つけます',reading:'みつけます',en:'find',lesson:'L31',level:'N4'},
+{jp:'申し込みます',reading:'もうしこみます',en:'apply for',lesson:'L31',level:'N4'},
+{jp:'合格します',reading:'ごうかくします',en:'pass (exam)',lesson:'L31',level:'N4'},
+{jp:'温泉',reading:'おんせん',en:'hot spring',lesson:'L31',level:'N4'},
+{jp:'動物園',reading:'どうぶつえん',en:'zoo',lesson:'L31',level:'N4'},
+{jp:'水族館',reading:'すいぞくかん',en:'aquarium',lesson:'L31',level:'N4'},
+{jp:'美術館',reading:'びじゅつかん',en:'art museum',lesson:'L31',level:'N4'},
+{jp:'コンサート',reading:'コンサート',en:'concert',lesson:'L31',level:'N4'},
+{jp:'楽しみます',reading:'たのしみます',en:'enjoy',lesson:'L31',level:'N4'},
+// ── L32 (N4) ─────────────────────────────────────────────
+{jp:'運動します',reading:'うんどうします',en:'exercise',lesson:'L32',level:'N4'},
+{jp:'成功します',reading:'せいこうします',en:'succeed',lesson:'L32',level:'N4'},
+{jp:'失敗します',reading:'しっぱいします',en:'fail',lesson:'L32',level:'N4'},
+{jp:'晴れます',reading:'はれます',en:'clear up (weather)',lesson:'L32',level:'N4'},
+{jp:'怪我',reading:'けが',en:'injury',lesson:'L32',level:'N4'},
+{jp:'咳',reading:'せき',en:'cough',lesson:'L32',level:'N4'},
+{jp:'熱',reading:'ねつ',en:'fever',lesson:'L32',level:'N4'},
+{jp:'薬',reading:'くすり',en:'medicine',lesson:'L32',level:'N4'},
+{jp:'病気',reading:'びょうき',en:'illness, disease',lesson:'L32',level:'N4'},
+{jp:'健康',reading:'けんこう',en:'health',lesson:'L32',level:'N4'},
+// ── L33 (N4) ─────────────────────────────────────────────
+{jp:'逃げます',reading:'にげます',en:'escape, run away',lesson:'L33',level:'N4'},
+{jp:'騒ぎます',reading:'さわぎます',en:'make noise',lesson:'L33',level:'N4'},
+{jp:'諦めます',reading:'あきらめます',en:'give up',lesson:'L33',level:'N4'},
+{jp:'守ります',reading:'まもります',en:'protect, obey',lesson:'L33',level:'N4'},
+{jp:'伝えます',reading:'つたえます',en:'tell, convey',lesson:'L33',level:'N4'},
+{jp:'規則',reading:'きそく',en:'rule, regulation',lesson:'L33',level:'N4'},
+{jp:'危険な',reading:'きけんな',en:'dangerous',lesson:'L33',level:'N4'},
+{jp:'安全な',reading:'あんぜんな',en:'safe',lesson:'L33',level:'N4'},
+{jp:'禁止',reading:'きんし',en:'prohibition, ban',lesson:'L33',level:'N4'},
+{jp:'マナー',reading:'マナー',en:'manners',lesson:'L33',level:'N4'},
+// ── L34 (N4) ─────────────────────────────────────────────
+{jp:'磨きます',reading:'みがきます',en:'polish, brush',lesson:'L34',level:'N4'},
+{jp:'組み立てます',reading:'くみたてます',en:'assemble',lesson:'L34',level:'N4'},
+{jp:'折ります',reading:'おります',en:'fold, break',lesson:'L34',level:'N4'},
+{jp:'気がつきます',reading:'きがつきます',en:'notice, realise',lesson:'L34',level:'N4'},
+{jp:'醤油',reading:'しょうゆ',en:'soy sauce',lesson:'L34',level:'N4'},
+{jp:'茶道',reading:'さどう',en:'tea ceremony',lesson:'L34',level:'N4'},
+{jp:'剣道',reading:'けんどう',en:'kendo (sword art)',lesson:'L34',level:'N4'},
+{jp:'柔道',reading:'じゅうどう',en:'judo',lesson:'L34',level:'N4'},
+{jp:'伝統',reading:'でんとう',en:'tradition',lesson:'L34',level:'N4'},
+{jp:'文化',reading:'ぶんか',en:'culture',lesson:'L34',level:'N4'},
+// ── L35 (N4) ─────────────────────────────────────────────
+{jp:'咲きます',reading:'さきます',en:'bloom (flowers)',lesson:'L35',level:'N4'},
+{jp:'変わります',reading:'かわります',en:'change',lesson:'L35',level:'N4'},
+{jp:'困ります',reading:'こまります',en:'be in trouble',lesson:'L35',level:'N4'},
+{jp:'治ります',reading:'なおります',en:'recover, be cured',lesson:'L35',level:'N4'},
+{jp:'入力',reading:'にゅうりょく',en:'input, data entry',lesson:'L35',level:'N4'},
+{jp:'海外',reading:'かいがい',en:'overseas, abroad',lesson:'L35',level:'N4'},
+{jp:'歴史',reading:'れきし',en:'history',lesson:'L35',level:'N4'},
+{jp:'以上',reading:'いじょう',en:'more than, above',lesson:'L35',level:'N4'},
+{jp:'以下',reading:'いか',en:'less than, below',lesson:'L35',level:'N4'},
+{jp:'ため',reading:'ため',en:'for (purpose), because',lesson:'L35',level:'N4'},
+// ── L36 (N4) ─────────────────────────────────────────────
+{jp:'貯金します',reading:'ちょきんします',en:'save money',lesson:'L36',level:'N4'},
+{jp:'過ぎます',reading:'すぎます',en:'pass, go by',lesson:'L36',level:'N4'},
+{jp:'慣れます',reading:'なれます',en:'get used to',lesson:'L36',level:'N4'},
+{jp:'違います',reading:'ちがいます',en:'be different, be wrong',lesson:'L36',level:'N4'},
+{jp:'剣道',reading:'けんどう',en:'kendo',lesson:'L36',level:'N4'},
+{jp:'柔道',reading:'じゅうどう',en:'judo',lesson:'L36',level:'N4'},
+{jp:'宇宙',reading:'うちゅう',en:'universe, space',lesson:'L36',level:'N4'},
+{jp:'地球',reading:'ちきゅう',en:'earth (planet)',lesson:'L36',level:'N4'},
+{jp:'自然',reading:'しぜん',en:'nature',lesson:'L36',level:'N4'},
+{jp:'以前',reading:'いぜん',en:'before, formerly',lesson:'L36',level:'N4'},
+// ── L37 (N4) ─────────────────────────────────────────────
+{jp:'褒めます',reading:'ほめます',en:'praise',lesson:'L37',level:'N4'},
+{jp:'叱ります',reading:'しかります',en:'scold',lesson:'L37',level:'N4'},
+{jp:'誘います',reading:'さそいます',en:'invite, ask (to do)',lesson:'L37',level:'N4'},
+{jp:'招待します',reading:'しょうたいします',en:'invite (formally)',lesson:'L37',level:'N4'},
+{jp:'頼みます',reading:'たのみます',en:'ask, request',lesson:'L37',level:'N4'},
+{jp:'注意します',reading:'ちゅういします',en:'warn, pay attention',lesson:'L37',level:'N4'},
+{jp:'踏みます',reading:'ふみます',en:'step on',lesson:'L37',level:'N4'},
+{jp:'壊します',reading:'こわします',en:'break, destroy',lesson:'L37',level:'N4'},
+{jp:'汚します',reading:'よごします',en:'make dirty',lesson:'L37',level:'N4'},
+{jp:'行います',reading:'おこないます',en:'hold, carry out',lesson:'L37',level:'N4'},
+{jp:'輸出します',reading:'ゆしゅつします',en:'export',lesson:'L37',level:'N4'},
+{jp:'輸入します',reading:'ゆにゅうします',en:'import',lesson:'L37',level:'N4'},
+{jp:'翻訳します',reading:'ほんやくします',en:'translate',lesson:'L37',level:'N4'},
+{jp:'発明します',reading:'はつめいします',en:'invent',lesson:'L37',level:'N4'},
+{jp:'発見します',reading:'はっけんします',en:'discover',lesson:'L37',level:'N4'},
+{jp:'美しい',reading:'うつくしい',en:'beautiful',lesson:'L37',level:'N4'},
+{jp:'米',reading:'こめ',en:'rice (uncooked)',lesson:'L37',level:'N4'},
+{jp:'石油',reading:'せきゆ',en:'oil, petroleum',lesson:'L37',level:'N4'},
+{jp:'世界遺産',reading:'せかいいさん',en:'World Heritage Site',lesson:'L37',level:'N4'},
+{jp:'世紀',reading:'せいき',en:'century',lesson:'L37',level:'N4'},
+// ── L38 (N4) ─────────────────────────────────────────────
+{jp:'参加します',reading:'さんかします',en:'participate, attend',lesson:'L38',level:'N4'},
+{jp:'育てます',reading:'そだてます',en:'raise, bring up',lesson:'L38',level:'N4'},
+{jp:'運びます',reading:'はこびます',en:'carry, transport',lesson:'L38',level:'N4'},
+{jp:'入院します',reading:'にゅういんします',en:'be hospitalised',lesson:'L38',level:'N4'},
+{jp:'退院します',reading:'たいいんします',en:'leave hospital',lesson:'L38',level:'N4'},
+{jp:'整理します',reading:'せいりします',en:'tidy up, organise',lesson:'L38',level:'N4'},
+{jp:'気持ちがいい',reading:'きもちがいい',en:'comfortable, pleasant',lesson:'L38',level:'N4'},
+{jp:'赤ちゃん',reading:'あかちゃん',en:'baby',lesson:'L38',level:'N4'},
+{jp:'小学校',reading:'しょうがっこう',en:'elementary school',lesson:'L38',level:'N4'},
+{jp:'中学校',reading:'ちゅうがっこう',en:'middle school',lesson:'L38',level:'N4'},
+{jp:'工場',reading:'こうじょう',en:'factory',lesson:'L38',level:'N4'},
+{jp:'村',reading:'むら',en:'village',lesson:'L38',level:'N4'},
+{jp:'指輪',reading:'ゆびわ',en:'ring',lesson:'L38',level:'N4'},
+{jp:'習慣',reading:'しゅうかん',en:'custom, habit',lesson:'L38',level:'N4'},
+{jp:'健康',reading:'けんこう',en:'health',lesson:'L38',level:'N4'},
+{jp:'研究室',reading:'けんきゅうしつ',en:'laboratory',lesson:'L38',level:'N4'},
+{jp:'方法',reading:'ほうほう',en:'method, way',lesson:'L38',level:'N4'},
+// ── L39 (N4) ─────────────────────────────────────────────
+{jp:'答えます',reading:'こたえます',en:'answer',lesson:'L39',level:'N4'},
+{jp:'倒れます',reading:'たおれます',en:'fall down, collapse',lesson:'L39',level:'N4'},
+{jp:'通ります',reading:'とおります',en:'pass (along a road)',lesson:'L39',level:'N4'},
+{jp:'死にます',reading:'しにます',en:'die',lesson:'L39',level:'N4'},
+{jp:'びっくりします',reading:'びっくりします',en:'be surprised',lesson:'L39',level:'N4'},
+{jp:'がっかりします',reading:'がっかりします',en:'be disappointed',lesson:'L39',level:'N4'},
+{jp:'安心します',reading:'あんしんします',en:'be relieved',lesson:'L39',level:'N4'},
+{jp:'喧嘩します',reading:'けんかします',en:'quarrel, fight',lesson:'L39',level:'N4'},
+{jp:'離婚します',reading:'りこんします',en:'divorce',lesson:'L39',level:'N4'},
+{jp:'太ります',reading:'ふとります',en:'get fat',lesson:'L39',level:'N4'},
+{jp:'痩せます',reading:'やせます',en:'lose weight',lesson:'L39',level:'N4'},
+{jp:'複雑な',reading:'ふくざつな',en:'complicated',lesson:'L39',level:'N4'},
+{jp:'嬉しい',reading:'うれしい',en:'glad, happy',lesson:'L39',level:'N4'},
+{jp:'悲しい',reading:'かなしい',en:'sad',lesson:'L39',level:'N4'},
+{jp:'恥ずかしい',reading:'はずかしい',en:'embarrassed',lesson:'L39',level:'N4'},
+{jp:'地震',reading:'じしん',en:'earthquake',lesson:'L39',level:'N4'},
+{jp:'津波',reading:'つなみ',en:'tsunami',lesson:'L39',level:'N4'},
+{jp:'台風',reading:'たいふう',en:'typhoon',lesson:'L39',level:'N4'},
+{jp:'雷',reading:'かみなり',en:'thunder, lightning',lesson:'L39',level:'N4'},
+// ── L40 (N4) ─────────────────────────────────────────────
+{jp:'数えます',reading:'かぞえます',en:'count',lesson:'L40',level:'N4'},
+{jp:'測ります',reading:'はかります',en:'measure, weigh',lesson:'L40',level:'N4'},
+{jp:'確かめます',reading:'たしかめます',en:'confirm, make sure',lesson:'L40',level:'N4'},
+{jp:'出発します',reading:'しゅっぱつします',en:'depart',lesson:'L40',level:'N4'},
+{jp:'到着します',reading:'とうちゃくします',en:'arrive',lesson:'L40',level:'N4'},
+{jp:'酔います',reading:'よいます',en:'get drunk, feel sick',lesson:'L40',level:'N4'},
+{jp:'相談します',reading:'そうだんします',en:'consult, discuss',lesson:'L40',level:'N4'},
+{jp:'天気予報',reading:'てんきよほう',en:'weather forecast',lesson:'L40',level:'N4'},
+{jp:'忘年会',reading:'ぼうねんかい',en:'year-end party',lesson:'L40',level:'N4'},
+{jp:'新年会',reading:'しんねんかい',en:'New Year\'s party',lesson:'L40',level:'N4'},
+{jp:'マラソン',reading:'マラソン',en:'marathon',lesson:'L40',level:'N4'},
+{jp:'間違い',reading:'まちがい',en:'mistake',lesson:'L40',level:'N4'},
+{jp:'成績',reading:'せいせき',en:'score, result',lesson:'L40',level:'N4'},
+// ── L42 (N4) ─────────────────────────────────────────────
+{jp:'包みます',reading:'つつみます',en:'wrap',lesson:'L42',level:'N4'},
+{jp:'沸かします',reading:'わかします',en:'boil (water)',lesson:'L42',level:'N4'},
+{jp:'混ぜます',reading:'まぜます',en:'mix',lesson:'L42',level:'N4'},
+{jp:'計算します',reading:'けいさんします',en:'calculate',lesson:'L42',level:'N4'},
+{jp:'並びます',reading:'ならびます',en:'line up',lesson:'L42',level:'N4'},
+{jp:'丈夫な',reading:'じょうぶな',en:'strong, durable',lesson:'L42',level:'N4'},
+{jp:'弁護士',reading:'べんごし',en:'lawyer',lesson:'L42',level:'N4'},
+{jp:'子どもたち',reading:'こどもたち',en:'children',lesson:'L42',level:'N4'},
+{jp:'自然',reading:'しぜん',en:'nature',lesson:'L42',level:'N4'},
+{jp:'教育',reading:'きょういく',en:'education',lesson:'L42',level:'N4'},
+{jp:'社会',reading:'しゃかい',en:'society',lesson:'L42',level:'N4'},
+{jp:'政治',reading:'せいじ',en:'politics',lesson:'L42',level:'N4'},
+{jp:'法律',reading:'ほうりつ',en:'law',lesson:'L42',level:'N4'},
+{jp:'戦争',reading:'せんそう',en:'war',lesson:'L42',level:'N4'},
+{jp:'平和',reading:'へいわ',en:'peace',lesson:'L42',level:'N4'},
+{jp:'目的',reading:'もくてき',en:'purpose, goal',lesson:'L42',level:'N4'},
+{jp:'論文',reading:'ろんぶん',en:'thesis, paper',lesson:'L42',level:'N4'},
+{jp:'材料',reading:'ざいりょう',en:'material, ingredient',lesson:'L42',level:'N4'},
+{jp:'一生懸命',reading:'いっしょうけんめい',en:'with all one\'s effort',lesson:'L42',level:'N4'},
+// ── L43 (N4) ─────────────────────────────────────────────
+{jp:'増えます',reading:'ふえます',en:'increase',lesson:'L43',level:'N4'},
+{jp:'減ります',reading:'へります',en:'decrease',lesson:'L43',level:'N4'},
+{jp:'値段が上がります',reading:'ねだんがあがります',en:'price rises',lesson:'L43',level:'N4'},
+{jp:'値段が下がります',reading:'ねだんがさがります',en:'price falls',lesson:'L43',level:'N4'},
+{jp:'なくなります',reading:'なくなります',en:'run out, disappear',lesson:'L43',level:'N4'},
+{jp:'変な',reading:'へんな',en:'strange, odd',lesson:'L43',level:'N4'},
+{jp:'幸せな',reading:'しあわせな',en:'happy, fortunate',lesson:'L43',level:'N4'},
+{jp:'楽な',reading:'らくな',en:'comfortable, easy',lesson:'L43',level:'N4'},
+{jp:'うまい',reading:'うまい',en:'tasty, skilful',lesson:'L43',level:'N4'},
+{jp:'まずい',reading:'まずい',en:'not tasty, bad',lesson:'L43',level:'N4'},
+{jp:'つまらない',reading:'つまらない',en:'boring, dull',lesson:'L43',level:'N4'},
+{jp:'優しい',reading:'やさしい',en:'kind, gentle',lesson:'L43',level:'N4'},
+{jp:'ガソリン',reading:'ガソリン',en:'petrol, gasoline',lesson:'L43',level:'N4'},
+// ── L44 (N4) ─────────────────────────────────────────────
+{jp:'泣きます',reading:'なきます',en:'cry',lesson:'L44',level:'N4'},
+{jp:'笑います',reading:'わらいます',en:'laugh, smile',lesson:'L44',level:'N4'},
+{jp:'眠ります',reading:'ねむります',en:'sleep',lesson:'L44',level:'N4'},
+{jp:'乾きます',reading:'かわきます',en:'dry (intransitive)',lesson:'L44',level:'N4'},
+{jp:'濡れます',reading:'ぬれます',en:'get wet',lesson:'L44',level:'N4'},
+{jp:'滑ります',reading:'すべります',en:'slip',lesson:'L44',level:'N4'},
+{jp:'調節します',reading:'ちょうせつします',en:'adjust',lesson:'L44',level:'N4'},
+{jp:'安全な',reading:'あんぜんな',en:'safe',lesson:'L44',level:'N4'},
+{jp:'危険な',reading:'きけんな',en:'dangerous',lesson:'L44',level:'N4'},
+{jp:'濃い',reading:'こい',en:'strong (taste), dark (colour)',lesson:'L44',level:'N4'},
+{jp:'薄い',reading:'うすい',en:'weak (taste), light (colour), thin',lesson:'L44',level:'N4'},
+{jp:'厚い',reading:'あつい',en:'thick',lesson:'L44',level:'N4'},
+{jp:'太い',reading:'ふとい',en:'thick (object)',lesson:'L44',level:'N4'},
+{jp:'細い',reading:'ほそい',en:'thin (object), slender',lesson:'L44',level:'N4'},
+{jp:'空気',reading:'くうき',en:'air',lesson:'L44',level:'N4'},
+{jp:'涙',reading:'なみだ',en:'tear, teardrop',lesson:'L44',level:'N4'},
+{jp:'和食',reading:'わしょく',en:'Japanese food',lesson:'L44',level:'N4'},
+{jp:'洋食',reading:'ようしょく',en:'Western food',lesson:'L44',level:'N4'},
+{jp:'量',reading:'りょう',en:'quantity, amount',lesson:'L44',level:'N4'},
+// ── L45 (N4) ─────────────────────────────────────────────
+{jp:'信じます',reading:'しんじます',en:'believe, trust',lesson:'L45',level:'N4'},
+{jp:'キャンセルします',reading:'キャンセルします',en:'cancel',lesson:'L45',level:'N4'},
+{jp:'知らせます',reading:'しらせます',en:'inform, notify',lesson:'L45',level:'N4'},
+{jp:'優勝します',reading:'ゆうしょうします',en:'win championship',lesson:'L45',level:'N4'},
+{jp:'保証書',reading:'ほしょうしょ',en:'guarantee, warranty',lesson:'L45',level:'N4'},
+{jp:'領収書',reading:'りょうしゅうしょ',en:'receipt',lesson:'L45',level:'N4'},
+{jp:'中止',reading:'ちゅうし',en:'cancellation, calling off',lesson:'L45',level:'N4'},
+{jp:'点',reading:'てん',en:'point, score',lesson:'L45',level:'N4'},
+{jp:'梅',reading:'うめ',en:'plum blossom',lesson:'L45',level:'N4'},
+{jp:'係員',reading:'かかりいん',en:'attendant, person in charge',lesson:'L45',level:'N4'},
+// ── L47 (N4) ─────────────────────────────────────────────
+{jp:'吹きます',reading:'ふきます',en:'blow (wind)',lesson:'L47',level:'N4'},
+{jp:'燃えます',reading:'もえます',en:'burn',lesson:'L47',level:'N4'},
+{jp:'亡くなります',reading:'なくなります',en:'pass away',lesson:'L47',level:'N4'},
+{jp:'集まります',reading:'あつまります',en:'gather, assemble',lesson:'L47',level:'N4'},
+{jp:'別れます',reading:'わかれます',en:'separate, part',lesson:'L47',level:'N4'},
+{jp:'婚約します',reading:'こんやくします',en:'get engaged',lesson:'L47',level:'N4'},
+{jp:'厳しい',reading:'きびしい',en:'strict, harsh',lesson:'L47',level:'N4'},
+{jp:'ひどい',reading:'ひどい',en:'terrible, awful',lesson:'L47',level:'N4'},
+{jp:'怖い',reading:'こわい',en:'frightening, scary',lesson:'L47',level:'N4'},
+{jp:'実験',reading:'じっけん',en:'experiment',lesson:'L47',level:'N4'},
+{jp:'人口',reading:'じんこう',en:'population',lesson:'L47',level:'N4'},
+{jp:'科学',reading:'かがく',en:'science',lesson:'L47',level:'N4'},
+{jp:'医学',reading:'いがく',en:'medical science',lesson:'L47',level:'N4'},
+{jp:'文学',reading:'ぶんがく',en:'literature',lesson:'L47',level:'N4'},
+{jp:'賛成',reading:'さんせい',en:'agreement, approval',lesson:'L47',level:'N4'},
+{jp:'反対',reading:'はんたい',en:'objection, opposition',lesson:'L47',level:'N4'},
+{jp:'恋人',reading:'こいびと',en:'sweetheart, partner',lesson:'L47',level:'N4'},
+// ── L49 (N4) ─────────────────────────────────────────────
+{jp:'利用します',reading:'りようします',en:'use, utilise',lesson:'L49',level:'N4'},
+{jp:'勤めます',reading:'つとめます',en:'work for (a company)',lesson:'L49',level:'N4'},
+{jp:'過ごします',reading:'すごします',en:'spend (time)',lesson:'L49',level:'N4'},
+{jp:'挨拶',reading:'あいさつ',en:'greeting',lesson:'L49',level:'N4'},
+{jp:'旅館',reading:'りょかん',en:'Japanese-style hotel',lesson:'L49',level:'N4'},
+{jp:'バス停',reading:'バスてい',en:'bus stop',lesson:'L49',level:'N4'},
+// ── L50 (N4) ─────────────────────────────────────────────
+{jp:'淹れます',reading:'いれます',en:'make (coffee/tea)',lesson:'L50',level:'N4'},
+{jp:'用意します',reading:'よういします',en:'prepare, get ready',lesson:'L50',level:'N4'},
+{jp:'緊張します',reading:'きんちょうします',en:'get nervous, be tense',lesson:'L50',level:'N4'},
+{jp:'夢が叶います',reading:'ゆめがかないます',en:'dream comes true',lesson:'L50',level:'N4'},
+{jp:'応援',reading:'おうえん',en:'cheering, support',lesson:'L50',level:'N4'},
+{jp:'感謝します',reading:'かんしゃします',en:'be grateful, thank',lesson:'L50',level:'N4'},
+{jp:'メールアドレス',reading:'メールアドレス',en:'email address',lesson:'L50',level:'N4'},
+{jp:'スケジュール',reading:'スケジュール',en:'schedule',lesson:'L50',level:'N4'},
+{jp:'賞金',reading:'しょうきん',en:'prize money',lesson:'L50',level:'N4'},
+];
+
+
+// Grammar fill-in questions
+const GRAMMAR_QZ = [
+  {q:"やまというかんじは おぼえ___です。（easy to remember）",hint:"やすい/にくい",ans:"やすい",lesson:"L44"},
+  {q:"このくつはあるき___です。（hard to walk in）",hint:"やすい/にくい",ans:"にくい",lesson:"L44"},
+  {q:"たべ___て、おなかがいたいです。（too much）",hint:"すぎます form",ans:"すぎ",lesson:"L44"},
+  {q:"かじの___は、１１９ばんにでんわしてください。",hint:"場合は",ans:"ばあい",lesson:"L45"},
+  {q:"べんきょうした___、しけんにおちました。（even though）",hint:"のに",ans:"のに",lesson:"L45"},
+  {q:"ちょうどいまからしあいがはじまる___です。（just about to）",hint:"ところ",ans:"ところ",lesson:"L45"},
+  {q:"にほんにきた___です。（just came）",hint:"ばかり",ans:"ばかり",lesson:"L46"},
+  {q:"おそくなって___。（I'm sorry for being late）",hint:"すみません",ans:"すみません",lesson:"L46"},
+  {q:"かいしゃにはいった___なのに、もうやめたいです。（just joined）",hint:"ばかり",ans:"ばかり",lesson:"L46"},
+  {q:"にほんごをべんきょうしはじめた___なので、まだじょうずにはなせません。",hint:"ばかり",ans:"ばかり",lesson:"L46"},
+  {q:"わたし___、にほんごはむずかしいです。（for me）",hint:"にとって",ans:"にとって",lesson:"L44"},
+  {q:"このカメラはしょしんしゃにとってつかい___です。（easy to use）",hint:"やすい",ans:"やすい",lesson:"L44"},
+  {q:"3じごろここにつく___です。（should arrive）",hint:"はずです",ans:"はず",lesson:"L47"},
+  {q:"このレストランはよやくがひつような___です。（should / I expect）",hint:"はず",ans:"はず",lesson:"L47"},
+  {q:"あめがふり___ました。（started raining）",hint:"はじめ",ans:"はじめ",lesson:"L47"},
+  {q:"しゅくだいをし___ました。（finished doing）",hint:"おわり",ans:"おわり",lesson:"L47"},
+];
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id==='dashboard')    renderDashboard();
+  if (id==='flashcards')   initFlashcards();
+  if (id==='graded-reader') renderGradedReader();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ── Progress — localStorage only ──────────────────────────────────
+let STATUS = {};
+try { STATUS = JSON.parse(STORE.getItem('jlpt_status')||'{}'); } catch(e){}
+
+function saveStatus(itemId, newStatus) {
+  STATUS[itemId] = newStatus;
+  try { STORE.setItem('jlpt_status', JSON.stringify(STATUS)); } catch(e){}
+}
+
+function openProgressModal() {
+  // Also grab flashcard known keys from STORE
+  const fcKnown = {};
+  STORE.keys().filter(k => k.startsWith('fc_')).forEach(k => { fcKnown[k] = STORE.getItem(k); });
+  const grRead = STORE.getItem('grRead') || '[]';
+  const dailyData = STORE.getItem('jlpt_daily') || '{}';
+  const backup = { v:1, status: STATUS, fc: fcKnown, gr: grRead, daily: dailyData };
+  document.getElementById('progress-code').value = btoa(JSON.stringify(backup));
+  document.getElementById('progress-modal-msg').textContent = '';
+  document.getElementById('progress-modal').style.display = 'flex';
+}
+
+function copyProgressCode() {
+  const ta = document.getElementById('progress-code');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => {
+    document.getElementById('progress-modal-msg').style.color = 'var(--green)';
+    document.getElementById('progress-modal-msg').textContent = '✓ Copied to clipboard!';
+  }).catch(() => {
+    document.getElementById('progress-modal-msg').style.color = 'var(--grey)';
+    document.getElementById('progress-modal-msg').textContent = 'Select all and copy manually.';
+  });
+}
+
+function importProgressCode() {
+  const val = document.getElementById('progress-code').value.trim();
+  const msg = document.getElementById('progress-modal-msg');
+  try {
+    const backup = JSON.parse(atob(val));
+    if (!backup.v) throw new Error('Invalid code');
+    if (backup.status) { STATUS = backup.status; STORE.setItem('jlpt_status', JSON.stringify(STATUS)); }
+    if (backup.fc) { Object.entries(backup.fc).forEach(([k,v]) => STORE.setItem(k, v)); }
+    if (backup.gr) STORE.setItem('grRead', backup.gr);
+    if (backup.daily) STORE.setItem('jlpt_daily', backup.daily);
+    msg.style.color = 'var(--green)';
+    msg.textContent = '✓ Progress restored! Reloading…';
+    setTimeout(() => location.reload(), 1200);
+  } catch(e) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'Invalid code — make sure you pasted the full backup code.';
+  }
+}
+
+
+function updateDashboardStats(){ if(document.getElementById('page-dashboard').classList.contains('active')) renderDashboard(); }
+
+function renderDashboard() {
+  // Flashcard progress
+  const totalVocab = VOCAB_DATA.length;
+  const knownKeys = STORE.keys().filter(k=>k.startsWith('fc_known_'));
+  const knownCount = knownKeys.length;
+  const pct = Math.round(knownCount/totalVocab*100);
+
+  document.getElementById('stats-row').innerHTML = [
+    [VOCAB_DATA.length, 'MNN Vocab cards', knownCount, null],
+    [WEEK5_VOCAB.length,'N4 extra vocab',  null,       null],
+    [GRADED_PASSAGES.length,'Graded passages',null,    null],
+  ].map(([n,l,m,r])=>{
+    const prog = m!==null ? `<div style="margin-top:5px;font-size:.61rem;color:var(--grey)">
+      <span style="color:var(--green)">✓ ${m}</span> known
+    </div>` : '';
+    const pct2 = m!==null ? Math.round(m/n*100) : 0;
+    const bar = m!==null ? `<div style="margin-top:7px;height:3px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green);border-radius:99px"></div></div>` : '';
+    return `<div class="stat-card"><div class="n">${n}</div><div class="l">${l}</div>${prog}${bar}</div>`;
+  }).join('');
+}
+// ═══════════════════════════════════════════════════════════
+// WEEK 5 VOCAB (N4 Kotoba book + Miyuki chat)
+// ═══════════════════════════════════════════════════════════
+const WEEK5_VOCAB = [
+  // Day 1 — さがる・さげる・おりる pairs
+  {jp:'さがる（下がる）',reading:'さがる',en:'go down (intrans.)',ex:'ねつが下がる'},
+  {jp:'あがる（上がる）',reading:'あがる',en:'go up (intrans.) ↔ さがる',ex:'ねだんが上がる'},
+  {jp:'さげる（下げる）',reading:'さげる',en:'lower something (trans.)',ex:'ねつを下げる'},
+  {jp:'あげる（上げる）',reading:'あげる',en:'raise something (trans.) ↔ さげる',ex:'ねだんを上げる'},
+  {jp:'おりる（下りる）',reading:'おりる',en:'go down stairs',ex:'かいだんを下りる'},
+  {jp:'のぼる（上る・登る）',reading:'のぼる',en:'go up / climb ↔ おりる',ex:'山に登る'},
+  {jp:'おりる（降りる）',reading:'おりる',en:'get off (vehicle)',ex:'電車を降りる'},
+  {jp:'のる（乗る）',reading:'のる',en:'get on (vehicle) ↔ おりる',ex:'電車に乗る'},
+  {jp:'へる（減る）',reading:'へる',en:'decrease',ex:''},
+  {jp:'ふえる（増える）',reading:'ふえる',en:'increase ↔ へる',ex:''},
+  {jp:'だす（出す）',reading:'だす',en:'put out / take out',ex:'AからBを出す'},
+  {jp:'いれる（入れる）',reading:'いれる',en:'put in ↔ だす',ex:'AにBを入れる'},
+  {jp:'おくれる（遅れる）',reading:'おくれる',en:'be late',ex:'電車が遅れる'},
+  {jp:'まにあう（間に合う）',reading:'まにあう',en:'be in time ↔ おくれる',ex:'電車に間に合う'},
+  {jp:'だめな',reading:'だめな',en:'bad, not good ↔ だいじょうぶな',ex:''},
+  // Day 2 — 人のようす
+  {jp:'わかい（若い）',reading:'わかい',en:'young ↔ としとった',ex:''},
+  {jp:'（お）としより（年寄り）',reading:'おとしより',en:'old person',ex:''},
+  {jp:'やせる',reading:'やせる',en:'lose weight, become thinner',ex:'やせている人'},
+  {jp:'ながい（長い）',reading:'ながい',en:'long',ex:'かみが長い人'},
+  {jp:'かける',reading:'かける',en:'wear (glasses)',ex:'めがねをかける'},
+  {jp:'かぶる',reading:'かぶる',en:'wear (hat)',ex:'ぼうしをかぶる'},
+  {jp:'さす',reading:'さす',en:'hold (umbrella)',ex:'かさをさす'},
+  {jp:'まじめな（真面目な）',reading:'まじめな',en:'serious, diligent, honest',ex:''},
+  {jp:'にる（似る）',reading:'にる',en:'look like, resemble',ex:'わたしは母ににている'},
+  {jp:'うたう（歌う）',reading:'うたう',en:'sing',ex:'カラオケで歌う'},
+  {jp:'おどる（踊る）',reading:'おどる',en:'dance',ex:'歌いながらおどる'},
+  {jp:'はしる（走る）',reading:'はしる',en:'run',ex:'公園を走る'},
+  // Day 3 — どうやって
+  {jp:'どうやって',reading:'どうやって',en:'how, in what way',ex:''},
+  {jp:'せんざい（洗剤）',reading:'せんざい',en:'detergent',ex:''},
+  {jp:'うごく（動く）',reading:'うごく',en:'move, work (machine)',ex:'きかいが動く'},
+  {jp:'とまる（止まる）',reading:'とまる',en:'stop (intrans.)',ex:'きかいが止まる'},
+  {jp:'おす（押す）',reading:'おす',en:'push ↔ ひく',ex:''},
+  {jp:'ひく（引く）',reading:'ひく',en:'pull ↔ おす',ex:''},
+  {jp:'きえる（消える）',reading:'きえる',en:'go out / disappear (intrans.)',ex:'電気が消える'},
+  {jp:'けす（消す）',reading:'けす',en:'turn off / erase (trans.)',ex:'電気を消す'},
+  {jp:'ひらく（開く）',reading:'ひらく',en:'open',ex:'ファイルを開く'},
+  {jp:'どうろ（道路）',reading:'どうろ',en:'road, street',ex:'どうろをわたる'},
+  {jp:'わたる（渡る）',reading:'わたる',en:'cross (road/bridge)',ex:'はしをわたる'},
+  {jp:'あんぜんな（安全な）',reading:'あんぜんな',en:'safe ↔ きけんな',ex:''},
+  {jp:'しんごう（信号）',reading:'しんごう',en:'traffic lights',ex:''},
+  // Day 4 — 試験の勉強
+  {jp:'まちがえる（間違える）',reading:'まちがえる',en:'make a mistake, be wrong',ex:''},
+  {jp:'のこる（残る）',reading:'のこる',en:'remain, be left over',ex:'食べ物がのこる'},
+  {jp:'あまる（余る）',reading:'あまる',en:'be in excess, be left over',ex:'時間があまる'},
+  {jp:'たりる（足りる）',reading:'たりる',en:'be sufficient ↔ たりない',ex:''},
+  {jp:'チェックする',reading:'チェックする',en:'check',ex:''},
+  {jp:'しらべる（調べる）',reading:'しらべる',en:'look up, research',ex:''},
+  {jp:'しつもんする（質問する）',reading:'しつもんする',en:'ask a question',ex:''},
+  {jp:'やくにたつ（役に立つ）',reading:'やくにたつ',en:'be useful',ex:''},
+  {jp:'うつす（写す）',reading:'うつす',en:'copy',ex:'友だちのノートを写す'},
+  {jp:'はる（貼る）',reading:'はる',en:'stick, paste',ex:'シールをはる'},
+  {jp:'ぬる（塗る）',reading:'ぬる',en:'spread, paint',ex:'バターをぬる'},
+  {jp:'できる',reading:'できる',en:'be finished / be ready',ex:'ごはんができた'},
+  // Day 5 — adverbs
+  {jp:'きっと',reading:'きっと',en:'surely, probably',ex:'きっとごうかくするでしょう'},
+  {jp:'やっと',reading:'やっと',en:'finally, at last',ex:'やっとバスが来た'},
+  {jp:'ずっと',reading:'ずっと',en:'way more (comparison) / throughout',ex:'弟はずっとせが高い'},
+  {jp:'さっき',reading:'さっき',en:'just a moment ago',ex:'さっき母から電話がありました'},
+  {jp:'さいきん（最近）',reading:'さいきん',en:'recently, lately',ex:'さいきん、いそがしいです'},
+  {jp:'もうすぐ',reading:'もうすぐ',en:'soon',ex:'もうすぐ国へ帰ります'},
+  {jp:'かならず（必ず）',reading:'かならず',en:'absolutely, certainly',ex:'明日かならず来てください'},
+  {jp:'たいてい',reading:'たいてい',en:'mostly, usually',ex:'たいてい６時に起きます'},
+  {jp:'ずいぶん',reading:'ずいぶん',en:'pretty, quite, rather',ex:'ずいぶんあたたかくなってきた'},
+  {jp:'やっぱり',reading:'やっぱり',en:'just as I thought / as expected',ex:'やっぱりおいしかった'},
+];
+
+// ═══════════════════════════════════════════════════════════
+// XP / GAMIFICATION
+// ═══════════════════════════════════════════════════════════
+const XP_KEY = 'jp_xp_total';
+const LEVELS = [
+  {min:0,    label:'見習い',      emoji:'🌱'},
+  {min:100,  label:'N5学習中',    emoji:'📗'},
+  {min:300,  label:'N5マスター',  emoji:'⭐'},
+  {min:600,  label:'N4学習中',    emoji:'📘'},
+  {min:1000, label:'N4合格！',    emoji:'🏆'},
+  {min:1500, label:'N3挑戦中',    emoji:'🌸'},
+  {min:2500, label:'N3マスター',  emoji:'🎌'},
+];
+
+function getXP() { return parseInt(STORE.getItem(XP_KEY)||'0',10); }
+
+function addXP(amount) {
+  const prev = getXP();
+  const next = prev + amount;
+  STORE.setItem(XP_KEY, next);
+  updateXPDisplay();
+  if (amount > 0) spawnSakura(3);
+  return next;
+}
+
+function updateXPDisplay() {
+  const xp = getXP();
+  const level = LEVELS.filter(l=>xp>=l.min).pop();
+  const nextLevel = LEVELS.find(l=>l.min>xp);
+  const pct = nextLevel ? Math.round(((xp-level.min)/(nextLevel.min-level.min))*100) : 100;
+  const badge = document.getElementById('level-badge');
+  const lbl = document.getElementById('xp-label');
+  const bar = document.getElementById('xp-bar');
+  if(badge) badge.textContent = level.emoji+' '+level.label;
+  if(lbl)   lbl.textContent = xp+' XP';
+  if(bar)   bar.style.width = pct+'%';
+}
+
+function spawnSakura(n) {
+  for(let i=0;i<n;i++) {
+    const el = document.createElement('div');
+    el.className='sakura-petal';
+    el.textContent = ['🌸','🌺','🌼','✿','❀'][Math.floor(Math.random()*5)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.animationDuration = (1.8+Math.random()*1.5)+'s';
+    el.style.animationDelay = (Math.random()*0.6)+'s';
+    el.style.fontSize = (0.8+Math.random()*0.8)+'rem';
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+function launchConfetti() {
+  const colors=['#f5a7c7','#c0306a','#9030c0','#f5a700','#30c090'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.background=colors[i%colors.length];
+    el.style.left=Math.random()*100+'vw';
+    el.style.top='-10px';
+    el.style.animationDuration=(1+Math.random())+'s';
+    el.style.animationDelay=(Math.random()*0.5)+'s';
+    el.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// FLASHCARD SYSTEM
+// ═══════════════════════════════════════════════════════════
+const FC_KNOWN_THRESHOLD = 5; // correct answers to graduate a card
+
+const FC_DAILY_GOAL = 30;
+
+// Daily goal: persisted in localStorage, keyed by calendar date (London time)
+function todayKey() {
+  return 'fcDaily:' + new Date().toLocaleDateString('en-GB', {timeZone:'Europe/London'});
+}
+function getDailyCount() {
+  return parseInt(STORE.getItem(todayKey()) || '0', 10);
+}
+function incrementDailyCount() {
+  const key = todayKey();
+  const n = parseInt(STORE.getItem(key) || '0', 10) + 1;
+  STORE.setItem(key, n);
+  return n;
+}
+function loadDailyCount() {
+  updateDailyStatDisplay(getDailyCount());
+}
+function updateDailyStatDisplay(n) {
+  const el = document.getElementById('fc-stat-daily');
+  const wrap = document.getElementById('fc-stat-daily-wrap');
+  if(!el || !wrap) return;
+  const done = n >= FC_DAILY_GOAL;
+  el.textContent = done ? '✓ ' + n : n + '/' + FC_DAILY_GOAL;
+  wrap.classList.toggle('goal-done', done);
+}
+let _goalCelebrated = false; // only celebrate once per page load
+function checkDailyGoal(n) {
+  updateDailyStatDisplay(n);
+  if(n === FC_DAILY_GOAL && !_goalCelebrated) {
+    _goalCelebrated = true;
+    const banner = document.getElementById('fc-goal-banner');
+    if(banner) {
+      banner.style.display = 'block';
+      spawnSakura(12);
+      setTimeout(() => {
+        banner.style.opacity = '0';
+        banner.style.transition = 'opacity .6s';
+        setTimeout(() => { banner.style.display = 'none'; banner.style.opacity = ''; banner.style.transition = ''; }, 650);
+      }, 3000);
+    }
+  }
+}
+
+let FC = {
+  deck: [], queue: [], currentIdx: 0,
+  sessionXP: 0, correct: 0, streak: 0, known: 0, deckKey: 'n5-vocab',
+  // correctCounts[cardId] = number of times answered correctly this session
+  correctCounts: {}
+};
+
+function buildFcDeck(key) {
+  if(key==='n5-vocab') {
+    return VOCAB_DATA.filter(v=>v.level==='N5').map(v=>({
+      jp:v.jp, reading:v.reading, en:v.en, type:'vocab', id:'v:'+v.jp+':'+v.lesson
+    }));
+  }
+  if(key==='n4-vocab') {
+    return VOCAB_DATA.filter(v=>v.level==='N4').map(v=>({
+      jp:v.jp, reading:v.reading, en:v.en, type:'vocab', id:'v:'+v.jp+':'+v.lesson
+    }));
+  }
+  // lesson-specific deck: key like 'L5' or 'L44'
+  if(/^L\d+$/.test(key)) {
+    return VOCAB_DATA.filter(v=>v.lesson===key).map(v=>({
+      jp:v.jp, reading:v.reading, en:v.en, type:'vocab', id:'v:'+v.jp+':'+v.lesson
+    }));
+  }
+  if(key==='w5-vocab') {
+    return WEEK5_VOCAB.map(v=>({
+      jp:v.jp, reading:v.reading, en:v.en, type:'vocab', id:'w5:'+v.jp,
+      ex:v.ex||''
+    }));
+  }
+  if(key==='katakana') {
+    return KATAKANA_DATA.map(v=>({
+      jp:v.jp, reading:v.reading, en:v.reading, type:'katakana', id:'kt:'+v.jp
+    }));
+  }
+  return [];
+}
+
+function shuffleArr(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function selectFcDeck(key,btn) {
+  document.querySelectorAll('.fc-deck-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // reset lesson dropdown
+  const ls = document.getElementById('lesson-select');
+  if(ls) ls.value = '';
+  FC.deckKey = key;
+  startFcDeck();
+}
+
+function selectFcDeckByLesson(lessonKey) {
+  // deselect main buttons, start lesson deck
+  document.querySelectorAll('.fc-deck-btn').forEach(b=>b.classList.remove('active'));
+  FC.deckKey = lessonKey;
+  startFcDeck();
+}
+
+function initFlashcards() { startFcDeck(); }
+
+function startFcDeck() {
+  try {
+    FC.deck = shuffleArr(buildFcDeck(FC.deckKey));
+    FC.queue = [...FC.deck];
+    FC.currentIdx = 0;
+    FC.sessionXP = 0;
+    FC.correct = 0;
+    FC.streak = 0;
+    FC.known = 0;
+    FC.correctCounts = {};
+    document.getElementById('fc-done').style.display='none';
+    document.getElementById('fc-mc-wrap').style.display='flex';
+    if(FC.queue.length === 0) { fcDone(); return; }
+    showFcCard();
+  } catch(e) {
+    console.error('startFcDeck error:', e);
+    const wrap = document.getElementById('fc-mc-wrap');
+    if(wrap) wrap.innerHTML = '<div style="padding:20px;text-align:center;color:var(--grey);font-size:.85rem">Deck error — try reloading the page.<br><small>' + (e && e.message ? e.message : e) + '</small></div>';
+  }
+}
+
+// Pick 3 wrong readings from the deck as distractors
+function answerKey(card) {
+  // Katakana: answer is the romaji reading; all vocab: answer is English meaning
+  return card.type === 'katakana' ? card.reading : card.en;
+}
+
+function pickDistractors(correctCard, count) {
+  const correct = answerKey(correctCard);
+  const pool = FC.deck.filter(c => c.id !== correctCard.id && answerKey(c) !== correct);
+  const shuffled = shuffleArr([...pool]);
+  const seen = new Set([correct]);
+  const result = [];
+  for(const c of shuffled) {
+    const key = answerKey(c);
+    if(!seen.has(key)) { seen.add(key); result.push(key); }
+    if(result.length >= count) break;
+  }
+  // fallback if not enough unique distractors
+  while(result.length < count) result.push('—');
+  return result;
+}
+
+function showFcCard() {
+  try {
+  if(FC.currentIdx >= FC.queue.length) {
+    // Check for unmastered cards that haven't graduated yet
+    const unmastered = FC.deck.filter(c => (FC.correctCounts[c.id] || 0) < FC_KNOWN_THRESHOLD);
+    if(unmastered.length > 0) {
+      // Loop: rebuild queue with remaining unmastered cards, reset index
+      FC.queue = shuffleArr([...unmastered]);
+      FC.currentIdx = 0;
+    } else {
+      fcDone(); return;
+    }
+  }
+  const card = FC.queue[FC.currentIdx];
+
+  // Update card face
+  document.getElementById('fc-jp').textContent = card.jp;
+  // Show reading under kanji from the start (hidden when jp == reading, i.e. pure kana words)
+  document.getElementById('fc-en').textContent = (card.type !== 'katakana' && card.reading !== card.jp) ? card.reading : '';
+  document.getElementById('fc-mc-label').textContent =
+    card.type === 'katakana' ? 'What is the romaji for this katakana?' : 'What does this mean?';
+
+  // Known badge
+  const knownCount = FC.correctCounts[card.id] || 0;
+  const knownBadge = document.getElementById('fc-mc-known-badge');
+  knownBadge.style.display = (knownCount >= FC_KNOWN_THRESHOLD) ? '' : 'none';
+
+  // Progress pips (show how many correct out of threshold)
+  const mcCard = document.getElementById('fc-mc-card');
+  let pipRow = mcCard.querySelector('.fc-mc-progress-row');
+  if(pipRow) pipRow.remove();
+  pipRow = document.createElement('div');
+  pipRow.className = 'fc-mc-progress-row';
+  for(let i = 0; i < FC_KNOWN_THRESHOLD; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'fc-mc-pip' + (i < knownCount ? ' filled' : '');
+    pipRow.appendChild(pip);
+  }
+  mcCard.appendChild(pipRow);
+
+  // Build choices — vocab: English meanings; katakana: romaji
+  const correct = answerKey(card);
+  const distractors = pickDistractors(card, 3);
+  const choices = shuffleArr([correct, ...distractors]);
+  const choicesEl = document.getElementById('fc-mc-choices');
+  choicesEl.innerHTML = '';
+  choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'fc-mc-btn';
+    btn.textContent = choice;
+    btn.onclick = () => answerCard(choice, correct, card);
+    choicesEl.appendChild(btn);
+  });
+
+  // Hide feedback
+  const fb = document.getElementById('fc-mc-feedback');
+  fb.style.display = 'none';
+  fb.className = 'fc-mc-feedback';
+
+  // Update stats
+  const unmasteredCount = FC.deck.filter(c => (FC.correctCounts[c.id] || 0) < FC_KNOWN_THRESHOLD).length;
+  document.getElementById('fc-stat-remaining').textContent = unmasteredCount;
+  document.getElementById('fc-stat-correct').textContent = FC.correct;
+  document.getElementById('fc-stat-known').textContent = FC.known;
+  document.getElementById('fc-stat-streak').textContent = FC.streak + (FC.streak > 0 ? '🔥' : '');
+
+  // Progress bar
+  const pct = FC.currentIdx / FC.queue.length * 100;
+  document.getElementById('fc-progress').style.width = pct + '%';
+  } catch(e) {
+    console.error('showFcCard error:', e);
+    const jp = document.getElementById('fc-jp');
+    if(jp) jp.textContent = '読み込みエラー';
+    const lbl = document.getElementById('fc-mc-label');
+    if(lbl) lbl.textContent = 'Error — try reloading: ' + (e && e.message ? e.message : e);
+  }
+}
+
+function answerCard(chosen, correct, card) {
+  // Disable all buttons and blur to prevent iOS focus-persisting
+  if(document.activeElement) document.activeElement.blur();
+  const btns = document.querySelectorAll('.fc-mc-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    if(b.textContent === correct) b.classList.add('correct');
+    else if(b.textContent === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  const isCorrect = (chosen === correct);
+  // Reading is already shown under the kanji from card load — nothing to reveal here
+  const fb = document.getElementById('fc-mc-feedback');
+  fb.style.display = '';
+
+  if(isCorrect) {
+    FC.correct++;
+    FC.streak++;
+    FC.sessionXP += 5; addXP(5);
+    checkDailyGoal(incrementDailyCount());
+    FC.correctCounts[card.id] = (FC.correctCounts[card.id] || 0) + 1;
+
+    const count = FC.correctCounts[card.id];
+    if(count === FC_KNOWN_THRESHOLD) {
+      // Graduated!
+      FC.known++;
+      fb.className = 'fc-mc-feedback correct-fb';
+      fb.textContent = '🎓 Known! ' + (card.type !== 'katakana' ? card.reading + ' · ' : '') + card.en + ' (graduated after 5 correct!)';
+      spawnSakura(5);
+    } else {
+      fb.className = 'fc-mc-feedback correct-fb';
+      fb.textContent = '✓ ' + (card.type !== 'katakana' ? card.reading + ' · ' : '') + card.en + (FC.streak > 2 ? '  🔥 Streak: ' + FC.streak + '!' : '');
+      spawnSakura(2);
+    }
+    // Re-queue logic:
+    // - Graduated (count === threshold): don't requeue
+    // - Seen only once (count === 1): requeue soon for immediate reinforcement
+    // - Seen 2+ times correctly: let the queue run out; unmastered-loop will re-present it
+    //   This prevents the same ~5 cards looping endlessly in small decks
+    if(count === 1) {
+      // First correct — reinforce soon
+      const insert = FC.currentIdx + 5 + Math.floor(Math.random() * 5);
+      FC.queue.splice(Math.min(insert, FC.queue.length), 0, card);
+    }
+    // count 2–4: no immediate requeue; unmastered loop handles re-presentation
+  } else {
+    FC.streak = 0;
+    FC.sessionXP += 0;
+    fb.className = 'fc-mc-feedback wrong-fb';
+    fb.textContent = '✗ ' + card.en + (card.type !== 'katakana' ? ' (' + card.reading + ')' : '');
+    // Decrement progress on wrong answer (not full reset — keeps partial progress)
+    FC.correctCounts[card.id] = Math.max(0, (FC.correctCounts[card.id] || 0) - 1);
+    // Re-queue soon
+    const insert = FC.currentIdx + 2 + Math.floor(Math.random() * 2);
+    FC.queue.splice(Math.min(insert, FC.queue.length), 0, card);
+  }
+
+  // Auto-advance after a short pause
+  setTimeout(() => {
+    FC.currentIdx++;
+    showFcCard();
+  }, isCorrect ? 1200 : 2000);
+}
+
+function fcDone() {
+  document.getElementById('fc-mc-wrap').style.display='none';
+  document.getElementById('fc-done').style.display='block';
+  document.getElementById('fc-stat-remaining').textContent = '0';
+  document.getElementById('fc-stat-correct').textContent = FC.correct;
+  document.getElementById('fc-stat-known').textContent = FC.known;
+  document.getElementById('fc-progress').style.width='100%';
+  const total = FC.deck.length;
+  const pct = total>0?Math.round(FC.correct/total*100):0;
+  let msg = '';
+  if(FC.known >= total) { msg='🎓 全部マスター！ You know them all!'; launchConfetti(); }
+  else if(pct===100) { msg='パーフェクト！ 🎉 You aced it!'; launchConfetti(); }
+  else if(pct>=80) { msg=pct+'% — すごい！ ' + FC.known + ' cards known 🌸'; launchConfetti(); }
+  else if(pct>=60) { msg=pct+'% — Good progress. ' + FC.known + ' cards known!'; }
+  else { msg=pct+'% — がんばって！ ' + FC.known + ' known. Try again!'; }
+  document.getElementById('fc-done-sub').textContent = msg + ' ＋'+FC.sessionXP+' XP earned.';
+}
+
+// ═══════════════════════════════════════════════════════════
+// KATAKANA DATA
+// ═══════════════════════════════════════════════════════════
+const KATAKANA_DATA = [
+  // Basic vowels
+  {jp:'ア',reading:'a'},{jp:'イ',reading:'i'},{jp:'ウ',reading:'u'},{jp:'エ',reading:'e'},{jp:'オ',reading:'o'},
+  // K row
+  {jp:'カ',reading:'ka'},{jp:'キ',reading:'ki'},{jp:'ク',reading:'ku'},{jp:'ケ',reading:'ke'},{jp:'コ',reading:'ko'},
+  // S row
+  {jp:'サ',reading:'sa'},{jp:'シ',reading:'shi'},{jp:'ス',reading:'su'},{jp:'セ',reading:'se'},{jp:'ソ',reading:'so'},
+  // T row
+  {jp:'タ',reading:'ta'},{jp:'チ',reading:'chi'},{jp:'ツ',reading:'tsu'},{jp:'テ',reading:'te'},{jp:'ト',reading:'to'},
+  // N row
+  {jp:'ナ',reading:'na'},{jp:'ニ',reading:'ni'},{jp:'ヌ',reading:'nu'},{jp:'ネ',reading:'ne'},{jp:'ノ',reading:'no'},
+  // H row
+  {jp:'ハ',reading:'ha'},{jp:'ヒ',reading:'hi'},{jp:'フ',reading:'fu'},{jp:'ヘ',reading:'he'},{jp:'ホ',reading:'ho'},
+  // M row
+  {jp:'マ',reading:'ma'},{jp:'ミ',reading:'mi'},{jp:'ム',reading:'mu'},{jp:'メ',reading:'me'},{jp:'モ',reading:'mo'},
+  // Y row
+  {jp:'ヤ',reading:'ya'},{jp:'ユ',reading:'yu'},{jp:'ヨ',reading:'yo'},
+  // R row
+  {jp:'ラ',reading:'ra'},{jp:'リ',reading:'ri'},{jp:'ル',reading:'ru'},{jp:'レ',reading:'re'},{jp:'ロ',reading:'ro'},
+  // W row + N
+  {jp:'ワ',reading:'wa'},{jp:'ヲ',reading:'wo'},{jp:'ン',reading:'n'},
+  // Dakuten (voiced)
+  {jp:'ガ',reading:'ga'},{jp:'ギ',reading:'gi'},{jp:'グ',reading:'gu'},{jp:'ゲ',reading:'ge'},{jp:'ゴ',reading:'go'},
+  {jp:'ザ',reading:'za'},{jp:'ジ',reading:'ji'},{jp:'ズ',reading:'zu'},{jp:'ゼ',reading:'ze'},{jp:'ゾ',reading:'zo'},
+  {jp:'ダ',reading:'da'},{jp:'ヂ',reading:'di'},{jp:'ヅ',reading:'du'},{jp:'デ',reading:'de'},{jp:'ド',reading:'do'},
+  {jp:'バ',reading:'ba'},{jp:'ビ',reading:'bi'},{jp:'ブ',reading:'bu'},{jp:'ベ',reading:'be'},{jp:'ボ',reading:'bo'},
+  // Handakuten (p row)
+  {jp:'パ',reading:'pa'},{jp:'ピ',reading:'pi'},{jp:'プ',reading:'pu'},{jp:'ペ',reading:'pe'},{jp:'ポ',reading:'po'},
+];
+
+// ═══════════════════════════════════════════════════════════
+// GRADED READER
+// ═══════════════════════════════════════════════════════════
+const GRADED_PASSAGES = [
+  {
+    id:'gr1', level:'N5', title:'わたしの町', titleEn:'My Town',
+    text:`わたしの町は小さいですが、とてもきれいな町です。駅の近くに大きいスーパーがあります。スーパーの隣には図書館があります。図書館では、いつも静かに本を読むことができます。
+わたしは毎週土曜日に図書館に行きます。家から駅まで自転車で10分かかります。駅から図書館まで歩いて5分です。
+図書館には日本語の本だけでなく、英語の本もあります。先週わたしは料理の本を借りました。その本はとてもおもしろかったです。`,
+    vocab:[
+      {jp:'駅（えき）',en:'station'},{jp:'近く（ちかく）',en:'near'},{jp:'隣（となり）',en:'next to'},
+      {jp:'静か（しずか）',en:'quiet'},{jp:'毎週（まいしゅう）',en:'every week'},{jp:'借りる（かりる）',en:'to borrow'},
+    ],
+    questions:[
+      {q:'図書館はどこにありますか？',opts:['駅の近く','スーパーの隣','家の隣','町の外'],ans:1,exp:'「スーパーの隣には図書館があります」と書いてあります。'},
+      {q:'わたしはいつ図書館に行きますか？',opts:['毎日','毎週月曜日','毎週土曜日','毎週日曜日'],ans:2,exp:'「毎週土曜日に図書館に行きます」と書いてあります。'},
+      {q:'先週、わたしは図書館で何をしましたか？',opts:['英語を勉強した','料理の本を借りた','友だちと会った','自転車を直した'],ans:1,exp:'「先週わたしは料理の本を借りました」と書いてあります。'},
+      {q:'家から図書館まで、どのくらいかかりますか？',opts:['5分','10分','15分','20分'],ans:2,exp:'自転車で10分＋歩いて5分＝15分です。'},
+    ]
+  },
+  {
+    id:'gr2', level:'N4', title:'電子図書館', titleEn:'Digital Library',
+    text:`図書館は知識の宝庫です。いろいろな情報が集められています。図書館へ行けば、いつでも必要な本が手に入るはずです。しかし、図書館に欲しい本がないときや、調べに行く時間がないときがあります。そんなとき、電子図書館が役に立ちます。
+電子図書館はパソコンを使って図書館を利用するシステムです。例えば、キーワードや本の名前の一部分を入力すれば、欲しい本がすぐ調べられます。辞書1冊が2秒で出せるし、図や写真も簡単に見られます。出たばかりの新しい本もすぐ見られます。電子図書館なら、いつでもどこでも利用できます。
+最近人は本を読まなくなったと言われていますが、パソコンを使って図書館を利用する人が増えるかもしれません。`,
+    vocab:[
+      {jp:'宝庫（ほうこ）',en:'treasure trove'},{jp:'入力（にゅうりょく）',en:'input'},{jp:'一部分（いちぶぶん）',en:'part of'},
+      {jp:'利用（りよう）',en:'use/utilise'},{jp:'増える（ふえる）',en:'increase'},{jp:'役に立つ（やくにたつ）',en:'be useful'},
+    ],
+    questions:[
+      {q:'電子図書館はどんなシステムですか？',opts:['新しい本を売るシステム','パソコンで図書館を使うシステム','本をコピーするシステム','電気で動く図書館'],ans:1,exp:'「パソコンを使って図書館を利用するシステム」と書いてあります。'},
+      {q:'電子図書館で本を探すとき、何が必要ですか？',opts:['図書館のカード','お金','本のキーワードや名前','パスワード'],ans:2,exp:'「キーワードや本の名前の一部分を入力すれば」と書いてあります。'},
+      {q:'「電子図書館が役に立ちます」とありますが、どんなときですか？',opts:['本がたくさんあるとき','図書館に行く時間がないとき','友だちと会いたいとき','新しいパソコンを買うとき'],ans:1,exp:'「調べに行く時間がないときがあります。そんなとき、電子図書館が役に立ちます」と書いてあります。'},
+      {q:'筆者（ひっしゃ）は将来（しょうらい）どうなると思っていますか？',opts:['みんな本を読まなくなる','図書館がなくなる','パソコンで図書館を使う人が増えるかもしれない','電子図書館は使いにくい'],ans:2,exp:'「パソコンを使って図書館を利用する人が増えるかもしれません」と書いてあります。'},
+    ]
+  },
+  // ── Tadoku Graded Readers ──────────────────────────────────────────
+  {
+    id:'tad1', level:'N5', title:'山に行きました', titleEn:'I Went to the Mountains',
+    text:`ウィンリーくんは犬です。山が大好きです。
+ある日、ウィンリーくんは言いました。「山に行きたい！キャンプがしたい！」
+
+2020年10月の土曜日の朝、車でシエラネバダの山に行きました。山はとても大きいです。きれいです。
+
+山の上に来ました。きれいな湖があります。魚がたくさんいます。「ここでキャンプしよう」
+
+夜はホットドッグを食べました。「ああ、おいしい！」とても寒いから、すぐ寝ました。
+
+次の日、ハイキングをしました。「あっ、けむり！山火事？でも、遠いから、だいじょうぶだよね？」
+
+夜、月がオレンジ色でした。山火事の色です。灰がふりました。山火事の灰です。
+
+次の朝、山を下りました。山の下まで3時間歩きました。
+
+車に乗りました。車の中でラジオが言いました。「たいへんです！とても大きい山火事です！」
+
+ウィンリーくんは家に帰りました。山はとても楽しかったです。でも、山火事はこわかったです。とても疲れました。だから、ウィンリーくんはたくさん寝ました。`,
+    vocab:[
+      {jp:'山（やま）',en:'mountain'},{jp:'湖（みずうみ）',en:'lake'},{jp:'魚（さかな）',en:'fish'},
+      {jp:'山火事（やまかじ）',en:'wildfire'},{jp:'灰（はい）',en:'ash'},{jp:'疲れる（つかれる）',en:'to get tired'},
+      {jp:'寒い（さむい）',en:'cold'},{jp:'遠い（とおい）',en:'far away'},
+    ],
+    questions:[
+      {q:'ウィンリーくんは何ですか？',opts:['猫','犬','鳥','魚'],ans:1,exp:'「ウィンリーくんは犬です」と書いてあります。'},
+      {q:'ウィンリーくんはどこに行きましたか？',opts:['海','川','山','公園'],ans:2,exp:'「シエラネバダの山に行きました」と書いてあります。'},
+      {q:'夜、月は何色でしたか？',opts:['白','黄色','オレンジ色','赤'],ans:2,exp:'「夜、月がオレンジ色でした。山火事の色です」と書いてあります。'},
+      {q:'ウィンリーくんはなぜたくさん寝ましたか？',opts:['山火事で怖かったから','とても疲れたから','寒かったから','ラジオを聞いたから'],ans:1,exp:'「とても疲れました。だから、ウィンリーくんはたくさん寝ました」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad2', level:'N5', title:'落花生はおもしろい！', titleEn:'Peanuts Are Interesting!',
+    text:`どうして、「落花生」という名前なんでしょう。落ちる？花？生まれる？
+
+5月22日、落花生の種をまいてみました。水をやります。
+
+5月29日、芽が出ました。
+
+6月11日、本葉が出ました。
+
+6月25日、大きくなりました。
+
+7月5日、黄色い花が咲きました。
+
+7月10日、花が枯れました。子房柄が出てきます。
+
+7月17日、子房柄が伸びました。子房柄が伸びて、次々に土の中に入ります。
+
+8月初めごろ、土の中に実ができ始めます。
+
+9月20日、土の中から掘り出します。落花生ができました。そして、干します。実をとります。わあ、落花生がたくさん！
+
+落花生はピーナッツともいいます。さあ、食べましょう！
+
+花が落ちて、生まれるから「落花生」という名前です。①花が咲く②花が枯れて、子房柄が出てくる③子房柄が土の中に入って、実ができる。おもしろいですね！`,
+    vocab:[
+      {jp:'種（たね）',en:'seed'},{jp:'芽（め）',en:'sprout/bud'},{jp:'花が咲く（はながさく）',en:'flowers bloom'},
+      {jp:'枯れる（かれる）',en:'to wither'},{jp:'伸びる（のびる）',en:'to grow/extend'},{jp:'掘り出す（ほりだす）',en:'to dig out'},
+      {jp:'実（み）',en:'fruit/nut'},{jp:'干す（ほす）',en:'to dry'},
+    ],
+    questions:[
+      {q:'落花生の種をまいたのはいつですか？',opts:['4月22日','5月22日','6月22日','7月22日'],ans:1,exp:'「5月22日、落花生の種をまいてみました」と書いてあります。'},
+      {q:'黄色い花が咲いたのはいつですか？',opts:['6月25日','7月5日','7月10日','8月初め'],ans:1,exp:'「7月5日、黄色い花が咲きました」と書いてあります。'},
+      {q:'落花生はいつ土の中から掘り出しましたか？',opts:['8月20日','9月20日','10月20日','11月20日'],ans:1,exp:'「9月20日、土の中から掘り出します」と書いてあります。'},
+      {q:'「落花生」という名前の理由は何ですか？',opts:['花が黄色いから','土の中に実ができるから','花が落ちて実が生まれるから','ピーナッツに似ているから'],ans:2,exp:'「花が落ちて、生まれるから落花生という名前です」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad3', level:'N4', title:'泣く女', titleEn:'The Crying Woman',
+    text:`むかしむかし、メキシコのある村にとてもきれいな女の人がいました。名前はマリアでした。
+
+ある日、とてもハンサムなスペイン人の男が、マリアの村に来ました。
+
+男の人は、マリアが好きになりました。マリアも男の人が好きになりました。二人は結婚しました。
+
+三人の子どもが生まれました。男は子どもが大好きでした。子どもとよく遊びます。でも、マリアとあまり話しません。マリアは悲しいです。
+
+ある日、男はどこかへ行きました。そして、その日、うちに帰りませんでした。次の日も、その次の日も帰りませんでした。そして、一年経ちました。
+
+ある日、マリアと子どもたちは川に行きました。そして遊びました。川にだれか来ました。子どもたちが、「あ、お父さんだ！」と言いました。マリアはびっくりしました。男は、きれいな女といっしょでした。
+
+男が子どもたちを見ました。そして、言いました。「おお、私のかわいい子どもたち。会いたかったよ。でも、忙しかったんだよ」男は、マリアの方を見ませんでした。マリアは何も言いませんでした。
+
+マリアは、とてもとても怒りました。そして、子どもを川に投げ捨てました。
+
+マリアは、長い間、川のそばにいました。それから、大きな声を出しました。「子どもたちはどこ？子どもたちがいない…どうして？！」
+
+マリアは、泣きました。そして、川の中へ入りました。マリアも、もういません。
+
+それから、メキシコでは、夜、白い服の女の人が、村や町を歩きます。そして、悲しい声で泣きます。「私の子どもは、どこ？」
+
+メキシコでは、このお話はとても有名です。メキシコ人は、この話を子どもによくします。そして、「夜は、危ないですよ。夜、外に行ってはいけません」と言います。`,
+    vocab:[
+      {jp:'結婚する（けっこんする）',en:'to get married'},{jp:'悲しい（かなしい）',en:'sad'},
+      {jp:'怒る（おこる）',en:'to get angry'},{jp:'投げ捨てる（なげすてる）',en:'to throw away'},
+      {jp:'有名（ゆうめい）',en:'famous'},{jp:'危ない（あぶない）',en:'dangerous'},
+      {jp:'泣く（なく）',en:'to cry'},{jp:'経つ（たつ）',en:'to pass (time)'},
+    ],
+    questions:[
+      {q:'マリアはどこの国の人ですか？',opts:['スペイン','アメリカ','メキシコ','ブラジル'],ans:2,exp:'「メキシコのある村にとてもきれいな女の人がいました。名前はマリアでした」と書いてあります。'},
+      {q:'男が村を去った後、どのくらいたちましたか？',opts:['一週間','一か月','半年','一年'],ans:3,exp:'「そして、一年経ちました」と書いてあります。'},
+      {q:'川で再会したとき、男はだれといっしょでしたか？',opts:['子どもたち','マリア','きれいな女','友だち'],ans:2,exp:'「男は、きれいな女といっしょでした」と書いてあります。'},
+      {q:'メキシコ人は子どもにこの話をするとき、何と言いますか？',opts:['川は危ない','男の人を信じてはいけない','夜、外に行ってはいけない','泣いてはいけない'],ans:2,exp:'「夜は、危ないですよ。夜、外に行ってはいけません」と言います、と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad4', level:'N5', title:'チワワの花すけ', titleEn:'Hanasuke the Chihuahua',
+    text:`夜、雪が、いっぱいふりました。
+
+朝、花すけは、まだ眠そうです。「花すけ、おはよう。あら、まだ寝てるの？早く起きなさい。お客さんよ。」
+
+花すけは外に出ました。「あのー、だれですか？」
+
+「はじめまして。わたしは、雪だるまです。雪の国から来ました。」
+
+「寒かったでしょ。うちの中へどうぞ。あたたかいよ。」「ありがとうございます。でも、わたしは、ここがいいです。」
+
+午後、お日さまが出ました。
+
+次の日、花すけは、早く起きました。「あれ？いない。」
+
+「おねえさん、早く早く。」「まだ遠くへ行ってないよ。」
+
+「雪だるまさーん。」
+
+町の雪だるまに会いました。「あのー、赤い帽子の雪だるまさんを見なかった？」「見なかったよ。」「そうですか…見なかったね。」
+
+花すけは、うちに帰りました。「雪だるまさん、どこへ行ったの？」`,
+    vocab:[
+      {jp:'雪（ゆき）',en:'snow'},{jp:'雪だるま（ゆきだるま）',en:'snowman'},{jp:'眠い（ねむい）',en:'sleepy'},
+      {jp:'お客さん（おきゃくさん）',en:'guest/visitor'},{jp:'帽子（ぼうし）',en:'hat'},{jp:'午後（ごご）',en:'afternoon'},
+      {jp:'お日さま（おひさま）',en:'the sun'},{jp:'帰る（かえる）',en:'to return home'},
+    ],
+    questions:[
+      {q:'夜に何がふりましたか？',opts:['雨','雪','霧','風'],ans:1,exp:'「夜、雪が、いっぱいふりました」と書いてあります。'},
+      {q:'雪だるまはどこから来ましたか？',opts:['山の国','雪の国','海の国','川の国'],ans:1,exp:'「雪の国から来ました」と書いてあります。'},
+      {q:'花すけは、雪だるまをうちの中に入れましたか？',opts:['はい、入れた','いいえ、雪だるまが外がいいと言った','はい、でも寒くて出た','わからない'],ans:1,exp:'「わたしは、ここがいいです」と雪だるまが言いました。外にいることにしました。'},
+      {q:'次の日、雪だるまはどこにいましたか？',opts:['うちの中','庭','町','いなくなった'],ans:3,exp:'花すけが起きたとき「あれ？いない」でした。雪だるまはいなくなっていました。'},
+    ]
+  },
+  {
+    id:'tad5', level:'N4', title:'日下川の猿猴', titleEn:'The Enkou of Kusakagawa River',
+    text:`日高村は高知県にあります。その日高村に日下川があります。この川に猿猴（えんこう）がいます。
+
+猿猴の頭に、お皿があります。猿猴は相撲が好きです。いたずらも好きです。
+
+ある日、おじいさんが馬と日下川に来ました。おじいさんと馬は、木の下で休みました。とても静かです。気持ちがいいです。
+
+猿猴は、馬の手綱をひっぱりました。馬は、びっくりしました。そして、馬は走りました。
+
+猿猴の頭のお皿は割れました。赤い血がたくさん出ます。とても痛いです。猿猴は「ういー、ういー」と泣きました。
+
+おじいさんは、猿猴を助けました。「おじいさん、ありがとう。いたずらは、もう、しません」
+
+次の日、おじいさんの家の庭に、魚が、たくさんありました。次の日も、その次の日も。
+
+「あ！あの猿猴だ！」おじいさんは言いました。「あの猿猴と相撲がしたいなぁ」
+
+日高村の宇井では、夏に日下川の近くで子どもたちが「猿猴相撲」をします。`,
+    vocab:[
+      {jp:'猿猴（えんこう）',en:'enkou (a river creature from folklore)'},{jp:'相撲（すもう）',en:'sumo wrestling'},
+      {jp:'いたずら',en:'prank/mischief'},{jp:'手綱（たづな）',en:'reins (for a horse)'},{jp:'割れる（われる）',en:'to crack/break'},
+      {jp:'血（ち）',en:'blood'},{jp:'助ける（たすける）',en:'to help/rescue'},{jp:'民話（みんわ）',en:'folk tale'},
+    ],
+    questions:[
+      {q:'猿猴はどこに住んでいますか？',opts:['山の中','川の中','森の中','海の中'],ans:1,exp:'「この川に猿猴がいます」と書いてあります。日下川に住んでいます。'},
+      {q:'猿猴はおじいさんの馬にどんないたずらをしましたか？',opts:['水をかけた','手綱をひっぱった','叫んだ','馬を川に押した'],ans:1,exp:'「猿猴は、馬の手綱をひっぱりました」と書いてあります。'},
+      {q:'猿猴がけがをしたあと、おじいさんはどうしましたか？',opts:['川に帰した','叱った','助けた','逃げた'],ans:2,exp:'「おじいさんは、猿猴を助けました」と書いてあります。'},
+      {q:'猿猴はお礼に何をしましたか？',opts:['相撲をした','魚を持ってきた','庭を掃除した','歌を歌った'],ans:1,exp:'「次の日、おじいさんの家の庭に、魚が、たくさんありました」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad6', level:'N5', title:'おばあちゃんがいない', titleEn:'Grandma Is Not There',
+    text:`チヒロは、お母さんと、おばあちゃんの家に来ました。
+
+お母さんは、すぐに帰りました。チヒロは、初めておばあちゃんの家に1人で泊まります。
+
+チヒロは、おばあちゃんといっしょに掃除をします。おばあちゃんといっしょに編み物をします。
+
+おばあちゃんといっしょにごはんを食べます。チヒロは、おばあちゃんが大好きです。
+
+チヒロは、お昼寝をしました。
+
+チヒロは、起きました。おばあちゃんがいません。
+
+チヒロは、隣の部屋へ行きました。おばあちゃんは、いません。
+
+チヒロは、台所へ行きました。おばあちゃんは、いません。
+
+チヒロは、玄関へ行きました。おばあちゃんは、いません。
+
+チヒロは、庭へ行きました。おばあちゃんは、いません。
+
+チヒロは、また家に入りました。おばあちゃんは、いません。トイレの中も、お風呂の中も、物置の中も、いません。
+
+チヒロは、おばあちゃんを呼びました。「おばあちゃん、おばあちゃん！」
+
+おばあちゃんがいました！おばあちゃんは、台所でケーキを作っていました。
+
+チヒロは、おばあちゃんといっしょにケーキにイチゴをのせました。`,
+    vocab:[
+      {jp:'泊まる（とまる）',en:'to stay overnight'},{jp:'掃除（そうじ）',en:'cleaning'},{jp:'編み物（あみもの）',en:'knitting'},
+      {jp:'お昼寝（おひるね）',en:'afternoon nap'},{jp:'台所（だいどころ）',en:'kitchen'},{jp:'玄関（げんかん）',en:'entrance/hallway'},
+      {jp:'庭（にわ）',en:'garden'},{jp:'物置（ものおき）',en:'storage room'},
+    ],
+    questions:[
+      {q:'チヒロは誰の家に来ましたか？',opts:['友だちの家','おじいちゃんの家','おばあちゃんの家','お父さんの家'],ans:2,exp:'「おばあちゃんの家に来ました」と書いてあります。'},
+      {q:'お母さんはどうしましたか？',opts:['チヒロといっしょに泊まった','すぐに帰った','おばあちゃんとごはんを食べた','チヒロと掃除をした'],ans:1,exp:'「お母さんは、すぐに帰りました」と書いてあります。'},
+      {q:'チヒロがお昼寝から起きたとき、どうでしたか？',opts:['おばあちゃんがごはんを作っていた','おばあちゃんがいなかった','お母さんが来た','家に鍵がかかっていた'],ans:1,exp:'「チヒロは、起きました。おばあちゃんがいません」と書いてあります。'},
+      {q:'おばあちゃんはどこにいましたか？',opts:['庭','隣の部屋','台所','玄関'],ans:3,exp:'「おばあちゃんは、台所でケーキを作っていました」と書いてあります。'},
+    ]
+  },
+  // ── New Tadoku readers (Dec 2026) ─────────────────────────────────
+  {
+    id:'tad7', level:'N5', title:'チワワの花すけ ― 帽子とマフラー', titleEn:'Hanasuke the Chihuahua – Hat & Scarf',
+    text:`ぼくはチワワ。なまえは花すけ。男の子です。目が大きくて、ま～るいです。犬の中で、いちばん小さいです。
+
+冬のある日、お姉さんの青いマフラーが、いすの上にありました。ぼくは、そのマフラーに頭を入れました。ふわふわで、とても温かいです。
+「わんわん。お姉さん、見て見て！ぼく、かわいいでしょう !? 」
+
+でも、お姉さんは怖い顔です。そして、ぼくに言いました。
+「花すけ、それは私のマフラーよ。返して！」
+「わんわん。いやだ！」
+ぼくは、お姉さんに返しませんでした。
+
+それから1週間後です。いすの上に、小さい帽子とマフラーがありました。赤と白の線が入っています。ぼくは思いました。―だれのマフラー？―すると、お姉さんが笑いながら、ぼくに言いました。
+「これは、私が作ったの。プレゼントよ」
+
+「わんわん。お姉さん、ありがとう！」
+
+ぼくは、とてもとても、うれしいです。ぴょんぴょん、とびます。くるくる、まわります。
+
+ぼくは、たくさん踊りました。「ファ～ア」大きいあくびが出ました。
+
+頭と首が、とても温かいです。気持ちがいいです。―あ～眠～～い―
+
+お姉さんが、ぼくに聞きました。「あれあれ～？花すけ、寝たの？」ぼくはとても眠いです。お姉さんの声が遠いです。ぼくは夢の中にいます。「ス〜ス〜スヤスヤ～」`,
+    vocab:[
+      {jp:'マフラー（まふらー）',en:'scarf'},{jp:'帽子（ぼうし）',en:'hat'},{jp:'温かい（あたたかい）',en:'warm'},
+      {jp:'返す（かえす）',en:'to return/give back'},{jp:'プレゼント（ぷれぜんと）',en:'present/gift'},{jp:'踊る（おどる）',en:'to dance'},
+      {jp:'あくび',en:'yawn'},{jp:'眠い（ねむい）',en:'sleepy'},
+    ],
+    questions:[
+      {q:'花すけは何の動物ですか？',opts:['ネコ','イヌ','ウサギ','ハムスター'],ans:1,exp:'「ぼくはチワワ」と書いてあります。チワワは犬です。'},
+      {q:'お姉さんのマフラーは何色でしたか？',opts:['赤い','白い','青い','黄色い'],ans:2,exp:'「お姉さんの青いマフラーが、いすの上にありました」と書いてあります。'},
+      {q:'お姉さんは花すけに何をプレゼントしましたか？',opts:['青いマフラーだけ','帽子とマフラー','セーター','おもちゃ'],ans:1,exp:'「いすの上に、小さい帽子とマフラーがありました。…これは私が作ったの。プレゼントよ」と書いてあります。'},
+      {q:'花すけはプレゼントをもらってどうしましたか？',opts:['すぐ寝た','怖い顔をした','ぴょんぴょんとびくるくるまわった','お姉さんに返した'],ans:2,exp:'「ぴょんぴょん、とびます。くるくる、まわります」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad8', level:'N5', title:'ピーターラビットのお話', titleEn:'The Tale of Peter Rabbit',
+    text:`森の中に、うさぎの家族がいます。お母さんと、４匹の子うさぎです。
+
+朝です。子どもたちは、外で遊びます。お母さんが言いました。「行ってらっしゃい。でも、マグレガーさんの家は、だめですよ。マグレガーさんは、とても怖いから」
+
+「行ってきます」ピーターが言いました。「行ってらっしゃい」お母さんが言いました。
+
+３匹の子うさぎは、いい子です。家の近くで、ブラックベリーをとりました。
+
+でも、ピーターは悪い子です。マグレガーさんの家に行きました。木戸の下から入りました。
+
+おいしい！そして、マグレガーさんの畑のにんじんを食べました。
+
+ピーターは、畑を歩きます。あぁ、おいしかった！
+
+あっ、マグレガーさんです！ピーターは走ります。マグレガーさんも走ります。「待てー！にんじんどろぼう！」
+
+「いたい！」ピーターは泣きました。「だいじょうぶ？」鳥たちは言いました。
+
+そして、そこに……マグレガーさんが来ました！ピーターは、また走ります。マグレガーさんが、大きな声で言いました。「待て！どろぼううさぎ！」
+
+マグレガーさんは、もう来ません。ピーターは家に帰りたいです。でも、道がわかりません。
+
+ピーターは、また畑に行きました。―あっ、あそこに木戸が！―ピーターは、木戸まで走ります！マグレガーさんも走ります！
+
+ピーターは家に帰りました。とても疲れましたから、すぐ寝ました。お母さんはピーターを見ました。―あれ？服は？―
+
+お母さんは、ピーターに薬を作りました。ごはんの時間です。でも、ピーターはベッドの中です。ピーターはにんじんをたくさん食べましたから、おなかが痛いです。
+
+いい子のうさぎたちは、おいしいごはんをたくさん食べました。でも、ピーターは何も食べませんでした。次の朝まで、寝ました。〜おわり〜`,
+    vocab:[
+      {jp:'畑（はたけ）',en:'field/farm'},{jp:'木戸（きど）',en:'wooden gate'},{jp:'にんじん',en:'carrot'},
+      {jp:'どろぼう',en:'thief'},{jp:'疲れる（つかれる）',en:'to get tired'},{jp:'薬（くすり）',en:'medicine'},
+      {jp:'走る（はしる）',en:'to run'},{jp:'悪い（わるい）',en:'bad/naughty'},
+    ],
+    questions:[
+      {q:'お母さんはなぜマグレガーさんの家に行ってはいけないと言いましたか？',opts:['道が遠いから','マグレガーさんはとても怖いから','畑にニンジンがないから','家の近くに川があるから'],ans:1,exp:'「マグレガーさんは、とても怖いから」と書いてあります。'},
+      {q:'３匹のいい子うさぎは何をしましたか？',opts:['マグレガーさんの家に行った','家の近くでブラックベリーをとった','森の中でにんじんを食べた','ピーターといっしょに走った'],ans:1,exp:'「家の近くで、ブラックベリーをとりました」と書いてあります。'},
+      {q:'ピーターはなぜおなかが痛かったですか？',opts:['走りすぎたから','ブラックベリーを食べたから','にんじんをたくさん食べたから','薬を飲んだから'],ans:2,exp:'「ピーターはにんじんをたくさん食べましたから、おなかが痛いです」と書いてあります。'},
+      {q:'その晩、ピーターはごはんを食べましたか？',opts:['たくさん食べた','少し食べた','何も食べなかった','お母さんと食べた'],ans:2,exp:'「ピーターは何も食べませんでした」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad9', level:'N4', title:'日本の城', titleEn:'Castles of Japan',
+    text:`日本には、城がたくさんあります。この本では、１２の城を紹介します。
+
+４月の終わり、弘前城（青森県）に春が来ます。桜が咲きます。桜は２６００本もあります。堀の桜も、夜桜もきれいですね。
+
+松本城（長野県）の天守は、日本で一番古いです。黒い城と、うしろの白い山がとてもきれいです。松本は、そばがおいしいです。城下町です。江戸時代からあります。
+
+江戸城（東京都）は将軍の城でした。今は、天皇の家です。皇居です。桜が有名です。ボートからお花見をしましょう。
+
+犬山城（愛知県）は小さな山の上にあります。城の下の川は、木曽川です。春に大きな祭があります。
+
+名古屋城（愛知県）の金の鯱はとても大きいです。広い部屋ですね。絵もきれいです。
+
+彦根城（滋賀県）の天守もとても古いです。日本庭園を歩きましょう。夏の花火大会です。
+
+大阪城（大阪府）は町の中にあります。石垣と堀がりっぱです。船から城を見ましょう。
+
+姫路城（兵庫県）は白いです。「白鷺城」です。日本で、一番大きい城です。門がたくさんあります。天守までとても遠いです。
+
+松江城（島根県）は屋根がかっこいいです。１０月、堀のまわりに灯をならべます。きれいですね。松江の和菓子は、とてもおいしいです。城下町です。
+
+雲の中に城？これは竹田城（兵庫県）です。今は、石垣だけです。石垣は８００メートルもあります。
+
+熊本城（熊本県）は黒い城です。りっぱな石垣が有名です。でも、2016年４月の地震で、たくさんの石垣がこわれました。城の修理は2022年に終わります。
+
+首里城（沖縄県）は赤い城です。むかし、王様がいました。正殿の屋根の上に龍がいます。2019年10月31日、火事で焼けました。新しい首里城は2026年にできます。楽しみですね。`,
+    vocab:[
+      {jp:'城（しろ）',en:'castle'},{jp:'天守（てんしゅ）',en:'castle tower/keep'},{jp:'石垣（いしがき）',en:'stone wall'},
+      {jp:'堀（ほり）',en:'moat'},{jp:'鯱（しゃちほこ）',en:'orca-shaped roof ornament'},{jp:'地震（じしん）',en:'earthquake'},
+      {jp:'修理（しゅうり）',en:'repair'},{jp:'王様（おうさま）',en:'king'},
+    ],
+    questions:[
+      {q:'弘前城に何本の桜がありますか？',opts:['260本','2600本','26000本','1000本'],ans:1,exp:'「桜は２６００本もあります」と書いてあります。'},
+      {q:'日本で一番大きい城はどれですか？',opts:['松本城','大阪城','姫路城','熊本城'],ans:2,exp:'「姫路城は日本で、一番大きい城です」と書いてあります。'},
+      {q:'首里城はどうなりましたか？',opts:['地震でこわれた','火事で焼けた','修理中で入れない','堀がなくなった'],ans:1,exp:'「2019年10月31日、火事で焼けました」と書いてあります。'},
+      {q:'松本城の天守の特徴は何ですか？',opts:['日本で一番大きい','赤くて美しい','日本で一番古い','金の鯱がある'],ans:2,exp:'「松本城の天守は、日本で一番古いです」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad10', level:'N5', title:'デカりんご', titleEn:'The Giant Apple',
+    text:`わたしは赤いりんごです。日本の北の、山田さんの畑で生まれました。
+
+わたしは、とても大きかったです。
+
+山田さんは、畑のりんごを全部とりました。そして、町で売りました。でも、わたしをとりませんでした。わたしは悲しいです。
+
+ときどき小鳥が来ます。わたしと話します。小鳥はわたしの友だちです。
+
+子どもたちは言います。「大きいりんごだなあ」「デカいりんごだなあ」「デカい！デカい！デカりんごだ」「デカりんごだ！こわい、こわい！」
+
+ある日、山田さんは言いました。「このデカりんごも売りましょう」山田さんは、大きいかごにわたしを入れました。
+
+わたしは山田さんと町へ行きました。町の人たちは、わたしたちをジロジロ見ました。「デカいりんごだなあ」町の人たちは笑いました。だれもわたしを買いません。
+
+山田さんは言いました。「疲れたなあ。重いなあ」
+
+もう夕方です。山田さんは、わたしをかごから出しました。そして、川に捨てました。山田さんは家に帰りました。
+
+わたしは、何日も何日も川の中にいました。とても疲れました。
+
+海に来ました。わたしは遠くを見ました。木がたくさんあります。それは小さな島でした。
+
+島の子どもたちが来ました。「これ、何？」「赤いね」「とっても大きいね」「食べたいね」
+
+子どもたちは、ムシャムシャと食べました。「おいしいね」子どもたちは、うれしいです。わたしも、とてもうれしいです。
+
+今、わたしはとても幸せです。`,
+    vocab:[
+      {jp:'畑（はたけ）',en:'farm/field'},{jp:'全部（ぜんぶ）',en:'all/everything'},{jp:'悲しい（かなしい）',en:'sad'},
+      {jp:'ジロジロ見る（みる）',en:'to stare at'},{jp:'捨てる（すてる）',en:'to throw away'},{jp:'島（しま）',en:'island'},
+      {jp:'幸せ（しあわせ）',en:'happy/happiness'},{jp:'夕方（ゆうがた）',en:'evening'},
+    ],
+    questions:[
+      {q:'なぜ山田さんはりんごを最初にとらなかったのですか？',opts:['大きすぎたから','売れないと思ったから','テキストには書いていない','子どもたちが怖がったから'],ans:2,exp:'テキストには理由が書いていません。'},
+      {q:'町で、だれがりんごを買いましたか？',opts:['子どもたち','山田さん','だれも買わなかった','島の人たち'],ans:2,exp:'「だれもわたしを買いません」と書いてあります。'},
+      {q:'山田さんはりんごをどうしましたか？',opts:['家に持って帰った','川に捨てた','島に持って行った','また畑に置いた'],ans:1,exp:'「川に捨てました」と書いてあります。'},
+      {q:'最後にりんごはどうなりましたか？',opts:['海に沈んだ','島の子どもたちに食べられた','山田さんが取りに来た','また川に流れた'],ans:1,exp:'「島の子どもたちが来ました。…ムシャムシャと食べました」と書いてあります。'},
+    ]
+  },
+  {
+    id:'tad11', level:'N4', title:'やせうま', titleEn:'Yaseuma — Oita\'s Sweet Noodle',
+    text:`「やせうま」を知っていますか。
+
+やせている馬ですか。
+
+いいえ、やせうまは動物ではありません。大分の有名な食べ物です。食べたことがありますか。
+
+これがやせうまです。小麦粉で作ります。うどんのような食べ物ですが、甘いです。砂糖ときな粉で食べます。
+
+おもしろい名前ですね。どうして「やせうま」という名前でしょうか。
+
+平安時代(794-1192)にこんなお話があります。京都のお金持ちの家に、鶴清麿という元気な男の子がいました。八瀬という女の人がこの男の子の世話をしていました。二人は、京都から大分に来て、生活を始めました。鶴清麿は近所の子供たちと毎日元気に遊んでいました。
+
+ある日、鶴清麿はおなかがすいて、「おいしい物を作って」と八瀬に言いました。八瀬は、小麦粉ときな粉を使って甘い食べ物を作りました。
+
+鶴清麿は「八瀬、うま、うま」と言いながら、ぜんぶ食べました。「うま」は、おいしいという意味です。鶴清麿は、これが食べたいとき、いつも「八瀬、うま、うま」と言いました。それで、この料理の名前は「やせうま」になりました。
+
+やせうまは、大分で食べることができます。350円～500円ぐらいです。ぜひ食べてみてください。`,
+    vocab:[
+      {jp:'小麦粉（こむぎこ）',en:'wheat flour'},{jp:'きな粉（きなこ）',en:'soybean flour'},{jp:'砂糖（さとう）',en:'sugar'},
+      {jp:'平安時代（へいあんじだい）',en:'Heian Period (794-1192)'},{jp:'世話（せわ）',en:'care/looking after'},
+      {jp:'生活（せいかつ）',en:'daily life'},{jp:'意味（いみ）',en:'meaning'},{jp:'うま',en:'delicious (old word)'},
+    ],
+    questions:[
+      {q:'やせうまは何ですか？',opts:['やせた馬','大分の有名な食べ物','京都のお菓子','うどんの別の名前'],ans:1,exp:'「やせうまは動物ではありません。大分の有名な食べ物です」と書いてあります。'},
+      {q:'やせうまは何で作りますか？',opts:['そば粉','米粉','小麦粉','とうもろこし粉'],ans:2,exp:'「小麦粉で作ります」と書いてあります。'},
+      {q:'「うま」はどういう意味ですか？',opts:['馬','うどん','おいしい','大分'],ans:2,exp:'「うま」は、おいしいという意味です、と書いてあります。'},
+      {q:'「やせうま」という名前はどこから来ましたか？',opts:['やせた馬が好きだったから','八瀬という人がうまうまと言ったから','鶴清麿が八瀬にうまうまと言ったから','大分の地名から'],ans:2,exp:'「八瀬、うま、うま」という言葉から「やせうま」という名前になりました。'},
+    ]
+  },
+  {
+    id:'tad12', level:'N4', title:'ようこそ別府へ', titleEn:'Welcome to Beppu',
+    text:`大分県の別府へようこそ！私はべっぴょんです。私のまち、別府を案内します。
+
+別府には温泉がたくさんあります。温泉が出ているところを、別府では「地獄」と言います。まずは、「地獄」に行きましょう。「地獄」は100度ぐらいですから、とても熱いです。温泉ですが、入れません。見るだけです。
+
+赤や青や白の「地獄」があります。青い海のような「海地獄」、青白く見える「白池地獄」、赤い色がきれいな「血の池地獄」
+
+次は温泉に入りましょう。別府は温泉が有名です。歴史がある「竹瓦温泉」
+
+別府は海のほうにも山のほうにも温泉があります。海が見える「北浜温泉」、別府の町が見える「杉乃井ホテル棚湯」
+
+「地獄蒸し」は、温泉の熱を使って、野菜や肉、魚を蒸す料理のことです。もうお昼ですね。「地獄蒸し」料理を食べませんか。地獄蒸しプリンもあります。おいしいですよ。「地獄蒸し」は自分でもすることができます。楽しいですよ。
+
+ロープウェイで鶴見岳という山の上まで行くことができます。おなかがいっぱいになりましたね。別府ロープウェイに乗って、きれいな景色を見に行きませんか。春は桜…夏は緑、秋は紅葉、冬は雪景色がきれい！
+
+今日は一日たくさん遊びましたね。これから、また温泉に入って、少し休んで、それから、晩ご飯を食べに行きましょう。大分県のブランド牛、「豊後牛」のステーキ。大分県のブランド魚「関アジ」のさしみ、「関サバ」のさしみ。とり肉のてんぷら「とり天」。別府には、海のもの、山のもの、魚や肉などおいしいものがたくさんありますよ。
+
+別府は、九州の大分県にあります。飛行機で東京から大分空港まで1時間半、大阪からは1時間です。福岡から電車やバスで2時間ぐらいです。`,
+    vocab:[
+      {jp:'温泉（おんせん）',en:'hot spring'},{jp:'地獄（じごく）',en:'hell (name for hot spring vents in Beppu)'},
+      {jp:'案内（あんない）',en:'guide/tour'},{jp:'蒸す（むす）',en:'to steam'},{jp:'景色（けしき）',en:'scenery/view'},
+      {jp:'紅葉（こうよう）',en:'autumn leaves'},{jp:'ブランド',en:'brand (premium quality)'},{jp:'地獄蒸し（じごくむし）',en:'hell-steamed cuisine'},
+    ],
+    questions:[
+      {q:'別府の「地獄」とは何ですか？',opts:['怖い場所','温泉が出ているところ','山の名前','お寺の名前'],ans:1,exp:'「温泉が出ているところを、別府では「地獄」と言います」と書いてあります。'},
+      {q:'「地獄蒸し」は何ですか？',opts:['温泉に入ること','温泉の熱で料理を蒸すこと','特別なプリン','ロープウェイで行く場所'],ans:1,exp:'「温泉の熱を使って、野菜や肉、魚を蒸す料理のことです」と書いてあります。'},
+      {q:'別府はどこにありますか？',opts:['東京都','大阪府','大分県','福岡県'],ans:2,exp:'「別府は、九州の大分県にあります」と書いてあります。'},
+      {q:'東京から別府（大分空港）まで飛行機でどのくらいかかりますか？',opts:['30分','1時間','1時間半','2時間'],ans:2,exp:'「東京から大分空港まで1時間半」と書いてあります。'},
+    ]
+  },
+  // ── Original passages ─────────────────────────────────────────────
+  {
+    id:'gr3', level:'N4', title:'日本のお正月', titleEn:'Japanese New Year',
+    text:`日本では、新しい年が始まるとき、いろいろな習慣があります。大晦日（おおみそか）の夜、多くの人がお寺や神社に行って、108回鐘を鳴らす音を聞きます。これを「除夜の鐘」と言います。
+お正月の朝は「おせち料理」を食べます。おせちは特別な食べ物で、それぞれに意味があります。例えば、黒豆は「まじめに働くこと」、数の子は「子どもがたくさん生まれること」を意味します。
+また、子どもたちは「お年玉」をもらうのが楽しみです。お年玉はお金が入った小さい袋で、親や祖父母からもらいます。
+1月1日から3日まで、多くのお店が休みですが、最近はずっと開いているお店も増えてきました。`,
+    vocab:[
+      {jp:'習慣（しゅうかん）',en:'custom, habit'},{jp:'鐘（かね）',en:'bell'},{jp:'意味（いみ）',en:'meaning'},
+      {jp:'祖父母（そふぼ）',en:'grandparents'},{jp:'除夜（じょや）',en:'New Year\'s Eve'},{jp:'お年玉（おとしだま）',en:'New Year gift money'},
+    ],
+    questions:[
+      {q:'「除夜の鐘」とは何ですか？',opts:['お正月に食べる料理','大晦日に鐘を108回鳴らすこと','子どもがもらうお金','神社でする特別なお祈り'],ans:1,exp:'「108回鐘を鳴らす音を聞きます。これを除夜の鐘と言います」とあります。'},
+      {q:'「お年玉」は誰からもらいますか？',opts:['先生から','友だちから','親や祖父母から','お店の人から'],ans:2,exp:'「親や祖父母からもらいます」と書いてあります。'},
+      {q:'黒豆の意味は何ですか？',opts:['お金がたくさん入ること','子どもがたくさん生まれること','まじめに働くこと','家族が元気なこと'],ans:2,exp:'「黒豆は「まじめに働くこと」を意味します」と書いてあります。'},
+      {q:'最近のお正月について、正しいものはどれですか？',opts:['全部のお店が休み','ずっと開いているお店が増えた','お正月は2日間だけ','除夜の鐘が聞けなくなった'],ans:1,exp:'「最近はずっと開いているお店も増えてきました」とあります。'},
+    ]
+  }
+];
+
+const GR_ANSWERS = {}; // grId -> qIdx -> chosen
+const GR_READ = new Set(JSON.parse(STORE.getItem('grRead') || '[]'));
+let GR_FILTER = 'unread'; // 'unread' | 'read'
+
+function markPassageRead(id) {
+  GR_READ.add(id);
+  STORE.setItem('grRead', JSON.stringify([...GR_READ]));
+  renderGradedReader(); // re-render to move card
+}
+
+function setGrFilter(filter, btn) {
+  GR_FILTER = filter;
+  document.querySelectorAll('.gr-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGradedReader();
+  // Update tab badge counts
+  updateGrTabCounts();
+}
+
+function updateGrTabCounts() {
+  const readCount = GR_READ.size;
+  const unreadCount = GRADED_PASSAGES.length - readCount;
+  const unreadBtn = document.getElementById('gr-tab-unread');
+  const readBtn = document.getElementById('gr-tab-read');
+  if(unreadBtn) unreadBtn.textContent = `📖 To Read (${unreadCount})`;
+  if(readBtn) readBtn.textContent = `✓ Completed (${readCount})`;
+}
+
+function renderGradedReader() {
+  const container = document.getElementById('gr-passages');
+  const filtered = GRADED_PASSAGES.filter(p => GR_FILTER === 'read' ? GR_READ.has(p.id) : !GR_READ.has(p.id));
+
+  if(filtered.length === 0) {
+    container.innerHTML = GR_FILTER === 'read'
+      ? `<div class="gr-empty-state">📖 No completed passages yet — work through a story and mark it as read!</div>`
+      : `<div class="gr-empty-state">🎉 You've read everything! Check the Completed tab.</div>`;
+    updateGrTabCounts();
+    return;
+  }
+
+  const isRead = p => GR_READ.has(p.id);
+  container.innerHTML = filtered.map(p => `
+    <div class="gr-passage-card${isRead(p) ? ' is-read' : ''}" id="grpc-${p.id}">
+      <div class="gr-passage-header" onclick="toggleGrPassage('${p.id}')">
+        <div>
+          <div class="gr-passage-title">${p.title} <span style="font-size:.8rem;color:var(--grey);font-family:'DM Mono',monospace">${p.titleEn}</span></div>
+        </div>
+        <div class="gr-passage-meta">
+          <span class="tag ${p.level==='N5'?'tag-green':'tag-blue'}">${p.level}</span>
+          <span style="font-size:1rem;color:var(--grey)" id="gr-arrow-${p.id}">▾</span>
+        </div>
+      </div>
+      <div class="gr-body" id="gr-body-${p.id}">
+        <div class="gr-text">${p.text.replace(/\n/g,'<br><br>')}</div>
+        <div class="gr-vocab-box">
+          <div class="gr-vocab-label">📌 Key Vocabulary</div>
+          <div class="gr-vocab-list">
+            ${p.vocab.map(v=>`<div class="gr-vocab-chip">${v.jp}<span>${v.en}</span></div>`).join('')}
+          </div>
+        </div>
+        <h3 style="font-family:'Shippori Mincho',serif;margin-bottom:12px;font-size:.95rem">📝 Comprehension Questions</h3>
+        <div class="gr-questions">
+          ${p.questions.map((q,qi)=>`
+            <div class="gr-q" id="grq-${p.id}-${qi}">
+              <div class="gr-q-text">${qi+1}. ${q.q}</div>
+              <div class="gr-options">
+                ${q.opts.map((o,oi)=>`
+                  <button class="gr-option" id="gro-${p.id}-${qi}-${oi}"
+                    onclick="answerGrQ('${p.id}',${qi},${oi},${q.ans})">${oi+1}. ${o}</button>
+                `).join('')}
+              </div>
+              <div class="gr-explanation" id="grexp-${p.id}-${qi}">💡 ${q.exp}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${isRead(p)
+          ? `<button class="gr-mark-read-btn is-read" disabled>✓ Completed</button>`
+          : `<button class="gr-mark-read-btn" onclick="markPassageRead('${p.id}')">✓ Mark as Read</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+  updateGrTabCounts();
+}
+
+function toggleGrPassage(id) {
+  const body = document.getElementById('gr-body-'+id);
+  const arrow = document.getElementById('gr-arrow-'+id);
+  const open = body.classList.toggle('open');
+  arrow.textContent = open ? '▴' : '▾';
+}
+
+function answerGrQ(passageId, qIdx, chosen, correct) {
+  const key = passageId+'-'+qIdx;
+  if(GR_ANSWERS[key] !== undefined) return; // already answered
+  GR_ANSWERS[key] = chosen;
+  const passage = GRADED_PASSAGES.find(p=>p.id===passageId);
+  const opts = document.querySelectorAll(`[id^="gro-${passageId}-${qIdx}-"]`);
+  opts.forEach((btn,i)=>{
+    btn.disabled = true;
+    if(i===correct) btn.classList.add('correct');
+    else if(i===chosen) btn.classList.add('wrong');
+  });
+  document.getElementById('grexp-'+passageId+'-'+qIdx).classList.add('show');
+  if(chosen===correct) {
+    addXP(10);
+    spawnSakura(2);
+  }
+}
+
+// BOOT — driven by Supabase auth state
+// ═══════════════════════════════════════════════════════════
+// Handle magic link redirect: Supabase puts the token in the URL hash.
+// We need to exchange it for a session before onAuthStateChange fires.
+(async () => {
+  if (window.location.hash && window.location.hash.includes('access_token')) {
+    // Strip hash from URL cleanly after exchanging
+    await _supa.auth.getSession();
+    history.replaceState(null, '', window.location.pathname);
+  }
+})();
+
+showAuthScreen(true);
+
+_supa.auth.onAuthStateChange(async (event, session) => {
+  if (session && session.user) {
+    _supaUser = session.user;
+    showAuthScreen(false);
+    await STORE.hydrate();
+    // Re-read globals from Supabase-hydrated cache
+    try { STATUS = JSON.parse(STORE.getItem('jlpt_status')||'{}'); } catch(e) { STATUS = {}; }
+    try { const gr = JSON.parse(STORE.getItem('grRead')||'[]'); gr.forEach(id => GR_READ.add(id)); } catch(e) {}
+    renderDashboard();
+    updateXPDisplay();
+    loadDailyCount();
+    setInterval(()=>spawnSakura(1), 8000);
+  } else {
+    showAuthScreen(true);
+  }
+});
+</script>
+
+<!-- Auth screen -->
+<div id="auth-screen">
+  <div id="auth-box">
+    <h1>🌸</h1>
+    <h2 style="margin:0 0 6px;font-size:1.3rem">日本語 Revision</h2>
+    <p>Enter your email to get a magic login link</p>
+    <input id="auth-email" type="email" placeholder="your@email.com" autocomplete="email"/>
+    <button id="auth-btn" onclick="sendMagicLink()">Send magic link</button>
+    <div id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- Daily goal celebration banner -->
+<div class="fc-goal-banner" id="fc-goal-banner">🌸 目標達成！ Daily goal hit — keep going!</div>
+
+<!-- ══ EXPORT/IMPORT MODAL ══ -->
+<div id="progress-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:min(420px,92vw);box-shadow:var(--shadow-lg)">
+    <div style="font-family:'Shippori Mincho',serif;font-size:1.1rem;margin-bottom:6px">Progress Backup</div>
+    <div style="font-size:.75rem;color:var(--grey);margin-bottom:16px">Copy this code to back up your progress, or paste a saved code to restore it on a new device.</div>
+    <textarea id="progress-code" style="width:100%;box-sizing:border-box;height:90px;background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:'DM Mono',monospace;font-size:.7rem;color:var(--text);resize:none;outline:none" readonly></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn" onclick="copyProgressCode()" style="flex:1">Copy code</button>
+      <button class="btn" onclick="importProgressCode()" style="flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border)">Import pasted code</button>
+      <button onclick="document.getElementById('progress-modal').style.display='none'" style="background:none;border:none;color:var(--grey);cursor:pointer;font-size:.8rem;padding:4px 8px">Close</button>
+    </div>
+    <div id="progress-modal-msg" style="font-size:.73rem;margin-top:8px;min-height:18px"></div>
+  </div>
+</div>
+
+</body>
+</html>
